@@ -68,6 +68,7 @@ const state = vi.hoisted(() => ({
   providers: null as unknown as Atom.Writable<ReadonlyArray<ServerProvider>>,
   settings: null as unknown as UnifiedSettings,
   upsert: vi.fn(),
+  cron: true,
 }));
 const secondaryId = EnvironmentId.make("secondary");
 const permissions = new Map<string, Atom.Writable<boolean>>();
@@ -91,6 +92,7 @@ function setup() {
   state.providers = Atom.make<ReadonlyArray<ServerProvider>>([]);
   state.settings = DEFAULT_UNIFIED_SETTINGS;
   state.upsert.mockReset().mockReturnValue(Effect.succeed({ id: task.id }));
+  state.cron = true;
   permissions.clear();
   taskLists.clear();
   permissions.set(environmentId, Atom.make(true));
@@ -114,7 +116,12 @@ function environment() {
     entry: { target: { _tag: "PrimaryConnectionTarget" } },
     connection: { phase: state.connected ? "connected" : "disconnected" },
     serverConfig: state.connected
-      ? { environment: { platform: "linux", capabilities: { oneTimeSchedules: true } } }
+      ? {
+          environment: {
+            platform: "linux",
+            capabilities: { oneTimeSchedules: true, cronSchedules: state.cron },
+          },
+        }
       : null,
   };
 }
@@ -358,5 +365,30 @@ describe("ScheduledTasksSettings", () => {
     await expect.element(create).toBeEnabled();
     await create.click();
     await expect.element(page.getByLabelText("Runs on")).toHaveTextContent("Secondary");
+  });
+
+  it("hides cron where the server is too old to run it", async () => {
+    setup();
+    state.cron = false;
+    await using screen = await render(<ScheduledTasksSettings />);
+    await screen.getByRole("button", { name: "New task" }).click();
+    const schedule = page.getByRole("group", { name: "Schedule type" });
+    await expect.element(schedule.getByRole("button", { name: "Every interval" })).toBeVisible();
+    await expect.element(schedule.getByRole("button", { name: "Cron" })).not.toBeInTheDocument();
+  });
+
+  it("says why a cron expression cannot save", async () => {
+    setup();
+    await using screen = await render(<ScheduledTasksSettings />);
+    await screen.getByRole("button", { name: "New task" }).click();
+    await page
+      .getByRole("group", { name: "Schedule type" })
+      .getByRole("button", { name: "Cron" })
+      .click();
+    const expression = page.getByRole("textbox", { name: "Expression" });
+    await expect.element(expression).toHaveValue("*/30 9-16 * * 1-5");
+    await expect.element(expression).toHaveAccessibleDescription(/environment's time zone/);
+    await userEvent.fill(expression, "*/30 9-16 * * 1-5 *");
+    await expect.element(expression).toHaveAccessibleDescription(/five fields/);
   });
 });

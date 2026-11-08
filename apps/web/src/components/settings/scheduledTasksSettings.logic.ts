@@ -1,6 +1,6 @@
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { isWebhookDedupeTemplate } from "@t3tools/contracts";
+import { isWebhookDedupeTemplate, scheduledTaskCronError } from "@t3tools/contracts";
 import { filterSearchableThreads } from "@t3tools/client-runtime/state/thread-search";
 import {
   EnvironmentId,
@@ -68,11 +68,17 @@ export function scheduleLabel(
       ? resolve(msg`Every ${{ minutes }} min`)
       : resolve(msg`Every ${{ seconds: Math.round(schedule.everyMs / 1000) }} sec`);
   }
+  const zone = scheduleTimeZoneLabel(timeZone, runAt);
+  if (schedule.type === "cron") {
+    const expression = schedule.expression;
+    return zone === undefined
+      ? resolve(msg`Cron ${{ expression }}`)
+      : resolve(msg`Cron ${{ expression }} ${{ zone }}`);
+  }
   const weekdays = [...new Set(schedule.weekdays ?? [])]
     .filter((day) => day >= 0 && day <= 6)
     .toSorted((a, b) => a - b);
   const time = formatTimeOfDay(schedule.timeOfDay, timestampFormat);
-  const zone = scheduleTimeZoneLabel(timeZone, runAt);
   if (weekdays.length === 0 || weekdays.length === 7) {
     return zone === undefined
       ? resolve(msg`Daily at ${{ time }}`)
@@ -122,7 +128,7 @@ export function validateScheduledTasksSearch(raw: Record<string, unknown>): {
   };
 }
 
-export type ScheduleMode = "fixed" | "once" | "interval" | "webhook";
+export type ScheduleMode = "fixed" | "once" | "interval" | "cron" | "webhook";
 export type WorkspaceMode = "root" | "worktree" | "existing_worktree";
 
 export interface DraftState {
@@ -137,6 +143,8 @@ export interface DraftState {
   readonly runAt: string;
   /** The stored ISO run time, sent back unchanged when the field was not edited. */
   readonly savedRunAt: string;
+  /** Five-field cron, read in the environment's time zone. */
+  readonly cronExpression: string;
   readonly weekdays: ReadonlySet<number>;
   readonly projectId: string;
   readonly threadId: string;
@@ -177,10 +185,19 @@ export function toDateTimeLocalValue(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
+/** Weekdays every 30 minutes from 09:00 to 16:30, a starting point for the cron field. */
+export const DEFAULT_CRON_EXPRESSION = "*/30 9-16 * * 1-5";
+
 export function scheduleDraftErrors(draft: DraftState, resolve: MessageResolver = m) {
   const invalidRunTime = (description: string) => [
     { title: resolve(msg("Invalid run time")), description },
   ];
+  if (draft.scheduleMode === "cron") {
+    const error = scheduledTaskCronError(draft.cronExpression);
+    return error === null
+      ? []
+      : [{ title: resolve(msg("Invalid cron expression")), description: error }];
+  }
   if (draft.scheduleMode === "once") {
     const runAt = new Date(draft.runAt);
     if (Number.isNaN(runAt.getTime())) return invalidRunTime(resolve(msg("Pick a date and time.")));
@@ -305,6 +322,8 @@ export function scheduleFromDraft(draft: DraftState): ScheduledTaskUpsertSchedul
         : {}),
     };
   }
+  if (draft.scheduleMode === "cron")
+    return { type: "cron", expression: draft.cronExpression.trim() };
   if (draft.scheduleMode === "interval") {
     const everyMs = Math.round(Number(draft.intervalMinutes) * 60_000);
     return { type: "interval", everyMs };
@@ -336,6 +355,7 @@ export function taskToDraft(task: ScheduledTask): DraftState {
     timeOfDay: schedule.type === "fixed_time" ? schedule.timeOfDay.padStart(5, "0") : "09:00",
     runAt: schedule.type === "once" ? toDateTimeLocalValue(new Date(schedule.runAt)) : "",
     savedRunAt: schedule.type === "once" ? schedule.runAt : "",
+    cronExpression: schedule.type === "cron" ? schedule.expression : DEFAULT_CRON_EXPRESSION,
     weekdays,
     projectId: task.projectId,
     threadId: task.threadId ?? "",

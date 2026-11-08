@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
 
-import { isSameSchedule, nextScheduledRunAt } from "./Schedule.ts";
+import { isMissedFixedTimeRun, isSameSchedule, nextScheduledRunAt } from "./Schedule.ts";
 
 describe("scheduled task schedule calculation", () => {
   it("skips to the next matching fixed-time weekday", () => {
@@ -36,6 +36,67 @@ describe("scheduled task schedule calculation", () => {
       DateTime.makeZonedUnsafe(from, { timeZone: "America/New_York" }),
     );
     expect(next ? DateTime.formatIso(next) : null).toBe(expected);
+  });
+
+  describe("cron", () => {
+    const BUSINESS_HOURS = { type: "cron", expression: "*/30 9-16 * * MON-FRI" } as const;
+    // A zone other than the developer's, so a fallback to host time shows.
+    const berlin = (month: number, day: number, hour: number, minute: number) =>
+      DateTime.makeZonedUnsafe(
+        { year: 2026, month, day, hour, minute, second: 0, millisecond: 0 },
+        { timeZone: "Europe/Berlin", adjustForTimeZone: true },
+      );
+    const nov = (day: number, hour: number, minute: number) => berlin(11, day, hour, minute);
+    const nextIn = (from: DateTime.DateTime, schedule = BUSINESS_HOURS) => {
+      const next = nextScheduledRunAt(schedule, from);
+      if (next === null) return null;
+      // A UTC result formats with Z, so a dropped zone fails the comparison.
+      return DateTime.isZoned(next) ? DateTime.formatIsoZoned(next) : DateTime.formatIso(next);
+    };
+
+    it("runs on the next slot inside the window, in the caller's zone", () => {
+      // Thursday 2026-11-05 10:07 → 10:30 the same day.
+      expect(nextIn(nov(5, 10, 7))).toBe("2026-11-05T10:30:00.000+01:00[Europe/Berlin]");
+      // A due slot is not the next one.
+      expect(nextIn(nov(5, 10, 30))).toBe("2026-11-05T11:00:00.000+01:00[Europe/Berlin]");
+    });
+
+    it("skips nights and weekends", () => {
+      // Thursday after the last slot → Friday 09:00.
+      expect(nextIn(nov(5, 16, 30))).toBe("2026-11-06T09:00:00.000+01:00[Europe/Berlin]");
+      // Friday after the last slot → Monday 09:00.
+      expect(nextIn(nov(6, 16, 45))).toBe("2026-11-09T09:00:00.000+01:00[Europe/Berlin]");
+    });
+
+    it("keeps wall-clock time across a daylight-saving change", () => {
+      // Clocks fall back on Sunday 2026-10-25; Friday is +02:00, Monday is +01:00.
+      expect(nextIn(berlin(10, 23, 16, 30))).toBe("2026-10-26T09:00:00.000+01:00[Europe/Berlin]");
+    });
+
+    it("has no next run for an expression that does not parse", () => {
+      expect(nextIn(nov(5, 10, 0), { type: "cron", expression: "0 9 * *" } as never)).toBe(null);
+    });
+
+    it("treats equivalent expressions as the same schedule", () => {
+      expect(
+        isSameSchedule(BUSINESS_HOURS, { type: "cron", expression: "0,30 9-16 * * 1-5" }),
+      ).toBe(true);
+      expect(
+        isSameSchedule(BUSINESS_HOURS, { type: "cron", expression: "*/30 9-17 * * 1-5" }),
+      ).toBe(false);
+      expect(isSameSchedule(BUSINESS_HOURS, { type: "fixed_time", timeOfDay: "09:00" })).toBe(
+        false,
+      );
+    });
+
+    it("skips a run found well after its time, like fixed-time tasks", () => {
+      const dueAt = nov(5, 10, 0);
+      expect(isMissedFixedTimeRun(BUSINESS_HOURS, dueAt, nov(5, 10, 10))).toBe(false);
+      expect(isMissedFixedTimeRun(BUSINESS_HOURS, dueAt, nov(5, 10, 11))).toBe(true);
+      expect(
+        isMissedFixedTimeRun({ type: "interval", everyMs: 60_000 }, dueAt, nov(5, 11, 0)),
+      ).toBe(false);
+    });
   });
 
   it("compares schedules structurally", () => {

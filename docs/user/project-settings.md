@@ -55,6 +55,7 @@ Enable **Settings → Source control & issues → Automatically pull** to fast-f
 Create and manage scheduled tasks in **Settings → Scheduled tasks** (web, desktop, and mobile).
 
 - **Schedules**: Recurring fixed-time schedules use the target environment's time zone. **Once** uses your local time zone (runs on reconnect if offline).
+- **Cron**: For schedules the other options can't express, enter a standard five-field cron expression (minute, hour, day of month, month, weekday), such as `*/30 9-16 * * 1-5` for every 30 minutes from 9:00 to 16:30 on weekdays. Cron uses the environment's time zone, like fixed-time schedules. A run missed while the environment was offline is skipped, and the task waits for its next time.
 - **Destination**: Choose **New thread each run**, **One thread (continue conversation)**, or **One thread (fresh session each run)**. Deleting a target thread deletes tasks bound to it; archiving a target thread causes runs to fail (settle it instead).
 - **Controls**: Edit, pause, resume, run now (except webhook tasks), or delete from the list.
 
