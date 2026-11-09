@@ -60,7 +60,6 @@ import {
 import { Menu } from "../../components/ui/Menu";
 import type { ComposerEditorSelection } from "../../components/ComposerEditor";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
-import { SegmentedControl } from "../../components/ui/SegmentedControl";
 import { ThemedSwitch } from "../../components/ui/ThemedSwitch";
 import { webhookAddress } from "@t3tools/client-runtime/webhook-address";
 import { tryCopyTextWithHaptic } from "../../lib/copyTextWithHaptic";
@@ -823,6 +822,20 @@ function TaskForm({
     config?.environment.capabilities.cronSchedules === true || draft.task?.schedule.type === "cron";
   const cronError =
     draft.schedule.mode === "cron" ? scheduledTaskCronError(draft.schedule.cronExpression) : null;
+  const scheduleModes = [
+    { value: "fixed_time" as const, label: gt`At a time` },
+    // Older servers reject one-time schedules on save.
+    ...(offersOnce || draft.schedule.mode === "once"
+      ? [{ value: "once" as const, label: gt({ context: "one-time schedule option" })`Once` }]
+      : []),
+    { value: "interval" as const, label: gt`Interval` },
+    ...(offersCron || draft.schedule.mode === "cron"
+      ? [{ value: "cron" as const, label: gt`Cron` }]
+      : []),
+    ...(webhookDenial === undefined || draft.schedule.mode === "webhook"
+      ? [{ value: "webhook" as const, label: gt`On webhook` }]
+      : []),
+  ];
   const offersThreadModes = config?.environment.capabilities.scheduledTaskThreadModes === true;
   const save = async () => {
     const current = readEditor();
@@ -1172,50 +1185,38 @@ function TaskForm({
         </SettingsSection>
 
         <SettingsSection title={gt({ context: "noun, section heading" })`Schedule`}>
-          <View className="px-4 py-3">
-            <SegmentedControl
-              variant="card"
-              options={[
-                { value: "fixed_time", label: gt`At a time` },
-                // Older servers reject one-time schedules on save.
-                ...(offersOnce || draft.schedule.mode === "once"
-                  ? [
-                      {
-                        value: "once" as const,
-                        label: gt({ context: "one-time schedule option" })`Once`,
-                      },
-                    ]
-                  : []),
-                { value: "interval", label: gt`Interval` },
-                ...(offersCron || draft.schedule.mode === "cron"
-                  ? [{ value: "cron" as const, label: gt`Cron` }]
-                  : []),
-                ...(webhookDenial === undefined || draft.schedule.mode === "webhook"
-                  ? [{ value: "webhook" as const, label: gt`On webhook` }]
-                  : []),
-              ]}
-              selected={draft.schedule.mode}
-              onSelect={(mode) => {
-                setTimePickerOpen(false);
-                setRunAtPicker(null);
-                setDraft((current) => ({
-                  ...current,
-                  prompt:
-                    mode === "webhook" && !current.prompt.trim()
-                      ? DEFAULT_WEBHOOK_PROMPT
-                      : current.prompt,
-                  schedule: {
-                    ...current.schedule,
-                    mode,
-                    runAt:
-                      mode === "once" && !current.schedule.runAt
-                        ? new Date(Math.ceil(Date.now() / 3_600_000) * 3_600_000).toISOString()
-                        : current.schedule.runAt,
-                  },
-                }));
-              }}
-            />
-          </View>
+          <SelectRow
+            label={gt`Type`}
+            value={
+              scheduleModes.find((option) => option.value === draft.schedule.mode)?.label ?? ""
+            }
+            actions={scheduleModes.map((option) => ({
+              id: option.value,
+              title: option.label,
+              state: option.value === draft.schedule.mode ? "on" : undefined,
+            }))}
+            onSelect={(id) => {
+              const mode = scheduleModes.find((option) => option.value === id)?.value;
+              if (mode === undefined) return;
+              setTimePickerOpen(false);
+              setRunAtPicker(null);
+              setDraft((current) => ({
+                ...current,
+                prompt:
+                  mode === "webhook" && !current.prompt.trim()
+                    ? DEFAULT_WEBHOOK_PROMPT
+                    : current.prompt,
+                schedule: {
+                  ...current.schedule,
+                  mode,
+                  runAt:
+                    mode === "once" && !current.schedule.runAt
+                      ? new Date(Math.ceil(Date.now() / 3_600_000) * 3_600_000).toISOString()
+                      : current.schedule.runAt,
+                },
+              }));
+            }}
+          />
           {draft.schedule.mode === "fixed_time" ? (
             <>
               <Pressable
