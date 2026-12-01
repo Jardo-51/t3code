@@ -12,6 +12,11 @@ describe("backgroundWorkHoldsCompletion", () => {
     ["a dev server's watchdog monitor", false, [{ taskId: "watch", kind: "monitor" }]],
     ["a command the agent waits on", true, [{ taskId: "tests", kind: "command", awaited: true }]],
     ["a subagent", true, [{ taskId: "review", kind: "subagent" }]],
+    [
+      "a finished subagent's pipeline poll",
+      true,
+      [{ taskId: "poll", kind: "command", parentTaskId: "merge-agent" }],
+    ],
   ] as const)("with %s pending, holds completion: %s", (_case, holds, tasks) => {
     expect(backgroundWorkHoldsCompletion(tasks)).toBe(holds);
   });

@@ -418,7 +418,8 @@ They also report `blockedOnThreadWait` and `pendingBackgroundTasks`, the shell
 fields behind the sidebar's Waiting label, so an agent can see what a thread
 still waits on after its run completed. A subagent or `background_task` holds
 the thread. A command or monitor holds it only with `awaited: true`, since agents
-often leave a dev server running.
+often leave a dev server running, or when a subagent started it: a finished
+subagent leaves its command running only to resume when it ends.
 
 ### `t3_thread_update`
 
