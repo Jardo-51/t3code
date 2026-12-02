@@ -4,6 +4,7 @@
 
 - [feat(web): add per-commit diff views](https://github.com/pingdotgg/t3code/pull/6102)
 - [feat(usage): mark the even-pace point on pooled limit bars](https://github.com/pingdotgg/t3code/pull/11063)
+- [fix(server): a Claude subagent waiting on its own background command stays running](https://github.com/pingdotgg/t3code/pull/34852) - stopgap in this fork: [#22](https://github.com/Jardo-51/t3code/pull/22)
 
 ## Issues
 
