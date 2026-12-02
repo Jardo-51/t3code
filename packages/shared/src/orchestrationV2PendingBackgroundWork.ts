@@ -100,15 +100,19 @@ export function hasPendingBackgroundSubagent(
 }
 
 export function backgroundWorkHoldsCompletion(
-  tasks: ReadonlyArray<Pick<PendingBackgroundWorkTask, "kind" | "awaited">>,
+  tasks: ReadonlyArray<Pick<PendingBackgroundWorkTask, "kind" | "awaited" | "parentTaskId">>,
 ): boolean {
   return tasks.some(
-    (task) => task.awaited === true || backgroundWorkKindHoldsCompletion(task.kind),
+    (task) =>
+      task.awaited === true ||
+      task.parentTaskId !== undefined ||
+      backgroundWorkKindHoldsCompletion(task.kind),
   );
 }
 
 // Commands and monitors are as often a dev server or its watchdog as a wait, so they hold
-// only when the agent marks them awaited.
+// only when the agent marks them awaited. A subagent's own command always holds: a finished
+// subagent leaves it running only to resume when it ends.
 function backgroundWorkKindHoldsCompletion(kind: PendingBackgroundWorkTask["kind"]): boolean {
   switch (kind) {
     case "command":
