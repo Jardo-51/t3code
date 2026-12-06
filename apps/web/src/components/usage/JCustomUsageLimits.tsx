@@ -6,7 +6,7 @@ import {
 } from "@t3tools/shared/jCustomUsageLimits";
 import { formatCount, formatUsd } from "@t3tools/shared/usageFormat";
 import { paceOf } from "@t3tools/shared/usageLimits";
-import { T, useGT, useLocale, useMessages } from "gt-react";
+import { part, plural, T, useGT, useLocale, useMessages } from "gt-react";
 import { WalletIcon } from "lucide-react";
 
 import { usePrimarySettings } from "../../hooks/useSettings";
@@ -114,7 +114,7 @@ function JCustomUsageLimitCard({
   // Only used mid-sentence, so the fallback starts lowercase.
   const environmentLabel = (environmentId: EnvironmentId) =>
     statuses.get(environmentId)?.label ??
-    gt("an environment that is not connected", { $context: "used mid-sentence" });
+    gt({ context: "used mid-sentence" })`an environment that is not connected`;
 
   // Keyed by what they are about: two unknown environments share a label, so texts can repeat.
   const notices: { readonly key: string; readonly text: string }[] = [];
@@ -122,20 +122,14 @@ function JCustomUsageLimitCard({
     notices.push({
       key: `missing:${environmentId}`,
       text: statuses.get(environmentId)?.isPending
-        ? gt("Waiting for {environment} to report usage.", {
-            environment: environmentLabel(environmentId),
-          })
-        : gt("Spend from {environment} is missing, as it is not reporting usage.", {
-            environment: environmentLabel(environmentId),
-          }),
+        ? gt`Waiting for ${{ environment: environmentLabel(environmentId) }} to report usage.`
+        : gt`Spend from ${{ environment: environmentLabel(environmentId) }} is missing, as it is not reporting usage.`,
     });
   }
   for (const environmentId of spend.untrackedEnvironmentIds) {
     notices.push({
       key: `untracked:${environmentId}`,
-      text: gt("Usage isn't tracked per provider on {environment}, so its spend is missing.", {
-        environment: environmentLabel(environmentId),
-      }),
+      text: gt`Usage isn't tracked per provider on ${{ environment: environmentLabel(environmentId) }}, so its spend is missing.`,
     });
   }
   const sharedGroups = new Set<string>();
@@ -153,17 +147,12 @@ function JCustomUsageLimitCard({
     const names = group.map((member) => {
       const name = providerName(jProviderKey(member), member.instanceId);
       return acrossEnvironments
-        ? gt("{provider} on {environment}", {
-            provider: name,
-            environment: environmentLabel(member.environmentId),
-          })
+        ? gt`${{ provider: name }} on ${{ environment: environmentLabel(member.environmentId) }}`
         : name;
     });
     notices.push({
       key: `chosen:${groupKey}`,
-      text: gt("{providers} read one history, so it counts once towards the total.", {
-        providers: new Intl.ListFormat(locale).format(names),
-      }),
+      text: gt`${{ providers: new Intl.ListFormat(locale).format(names) }} read one history, so it counts once towards the total.`,
     });
   }
   for (const { provider, spentUsd, hasHistory, sharedWith } of spend.providers) {
@@ -172,10 +161,7 @@ function JCustomUsageLimitCard({
     if (spentUsd !== null && !hasHistory) {
       notices.push({
         key: `history:${key}`,
-        text: gt("{provider} has no usage this limit can count on {environment}.", {
-          provider: name,
-          environment: environmentLabel(provider.environmentId),
-        }),
+        text: gt`${{ provider: name }} has no usage this limit can count on ${{ environment: environmentLabel(provider.environmentId) }}.`,
       });
     }
     if (sharedWith.length > 0) {
@@ -189,20 +175,14 @@ function JCustomUsageLimitCard({
         .join(", ");
       notices.push({
         key: `shared:${key}`,
-        text: gt("{provider} shares its history with {others}, so their usage counts too.", {
-          provider: name,
-          others,
-        }),
+        text: gt`${{ provider: name }} shares its history with ${{ others }}, so their usage counts too.`,
       });
     }
   }
   if (spend.unpricedRecords > 0) {
     notices.push({
       key: "unpriced",
-      text: gt(
-        "{count, plural, one {{formatted} request used a model without a known price and is not counted.} other {{formatted} requests used models without a known price and are not counted.}}",
-        { count: spend.unpricedRecords, formatted: formatCount(spend.unpricedRecords) },
-      ),
+      text: gt`${plural({ count: spend.unpricedRecords }, { one: part`${{ formatted: formatCount(spend.unpricedRecords) }} request used a model without a known price and is not counted.`, other: part`${{ formatted: formatCount(spend.unpricedRecords) }} requests used models without a known price and are not counted.` })}`,
     });
   }
 
@@ -215,7 +195,7 @@ function JCustomUsageLimitCard({
             {reported ? formatUsd(spend.spentUsd) : "-"}
           </span>
           <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-            <span>{gt("of {amount}", { amount: formatUsd(limit.limitUsd) })}</span>
+            <span>{gt`of ${{ amount: formatUsd(limit.limitUsd) }}`}</span>
             {reported && pace ? <PaceIcon pace={pace} /> : null}
           </span>
         </span>
@@ -224,9 +204,9 @@ function JCustomUsageLimitCard({
       <div className="flex flex-col gap-1 text-xs text-muted-foreground md:col-span-2">
         <span>
           {limit.markupPercent > 0
-            ? `${gt("Includes +{percent}% markup", { percent: limit.markupPercent })} · `
+            ? `${gt`Includes +${{ percent: limit.markupPercent }}% markup`} · `
             : ""}
-          {gt("Resets {time}", {
+          {gt`Resets ${{
             time: formatUpcomingTimestamp(
               spend.window.resetsAt ?? "",
               timestampFormat,
@@ -234,8 +214,8 @@ function JCustomUsageLimitCard({
               undefined,
               messages,
             ),
-          })}{" "}
-          · {gt("Saved on {environment}", { environment: entry.environmentLabel })}
+          }}`}{" "}
+          · {gt`Saved on ${{ environment: entry.environmentLabel }}`}
         </span>
         <span className="flex flex-wrap gap-x-4 gap-y-0.5">
           {spend.providers.map(({ provider, spentUsd }) => {
@@ -243,7 +223,7 @@ function JCustomUsageLimitCard({
             return (
               <span key={key} className="tabular-nums">
                 {providerName(key, provider.instanceId)} ·{" "}
-                {statuses.get(provider.environmentId)?.label ?? gt("Not connected")}{" "}
+                {statuses.get(provider.environmentId)?.label ?? gt`Not connected`}{" "}
                 <span className="text-foreground">
                   {spentUsd === null ? "-" : formatUsd(spentUsd)}
                 </span>

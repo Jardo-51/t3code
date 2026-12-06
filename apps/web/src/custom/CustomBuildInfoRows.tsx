@@ -24,16 +24,16 @@ export function CustomBuildInfoRows() {
   const builtAt = new Date(buildInfo.builtAt);
   const refTypeLabel =
     buildInfo.refType === "tag"
-      ? gt("Tag", { $context: "git tag" })
+      ? gt({ context: "git tag" })`Tag`
       : buildInfo.refType === "branch"
-        ? gt("Branch", { $context: "git branch" })
-        : gt("Detached checkout");
+        ? gt({ context: "git branch" })`Branch`
+        : gt`Detached checkout`;
   const ref = <code className="text-foreground/80">{buildInfo.refName}</code>;
 
   return (
     <>
       <SettingsRow
-        title={gt("Build source")}
+        title={gt`Build source`}
         description={
           <span className="flex flex-col gap-0.5">
             <span>
@@ -52,7 +52,7 @@ export function CustomBuildInfoRows() {
         }
       />
       <SettingsRow
-        title={gt("Built", { $context: "when the app was built" })}
+        title={gt({ context: "when the app was built" })`Built`}
         description={
           <time dateTime={buildInfo.builtAt}>
             {Number.isNaN(builtAt.getTime())

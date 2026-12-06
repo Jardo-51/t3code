@@ -72,8 +72,8 @@ export function useOpenTicketLink(threadRef: ScopedThreadRef | null) {
       toastManager.add(
         stackedThreadToast({
           type: "error",
-          title: gt("Unable to open ticket link"),
-          description: error instanceof Error ? error.message : gt("An error occurred."),
+          title: gt`Unable to open ticket link`,
+          description: error instanceof Error ? error.message : gt`An error occurred.`,
         }),
       );
     });

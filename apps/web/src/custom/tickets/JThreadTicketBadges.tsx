@@ -31,7 +31,7 @@ export function JComposerTicketBadges({
           <ComposerControl
             size="xs"
             render={<a href={ticket.url} target="_blank" rel="noopener noreferrer" />}
-            aria-label={gt("Ticket {key}", { key: ticket.key })}
+            aria-label={gt`Ticket ${{ key: ticket.key }}`}
             onPointerDown={stopPointer}
             onClick={(event: MouseEvent<HTMLElement>) => openTicket(event, ticket.url)}
             onContextMenu={(event: MouseEvent<HTMLElement>) => {
@@ -105,7 +105,7 @@ function TicketBadge({
         render={
           <InlineButton
             render={<a href={first.url} target="_blank" rel="noopener noreferrer" />}
-            aria-label={gt("Ticket {key}", { key: first.key })}
+            aria-label={gt`Ticket ${{ key: first.key }}`}
             onPointerDown={stopPointer}
             onClick={(event: MouseEvent<HTMLElement>) => openTicket(event, first.url)}
           />

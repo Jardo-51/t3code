@@ -86,10 +86,8 @@ export function JCustomUsageLimitSettings({
       >
         {entries.length === 0 ? (
           <SettingsRow
-            title={gt("No custom limits.")}
-            description={gt(
-              "Track a monthly spending limit, such as a corporate API budget, on the Limits tab of the Usage page.",
-            )}
+            title={gt`No custom limits.`}
+            description={gt`Track a monthly spending limit, such as a corporate API budget, on the Limits tab of the Usage page.`}
           />
         ) : (
           entries.map(([id, limit]) => (
@@ -98,13 +96,13 @@ export function JCustomUsageLimitSettings({
               title={limit.name}
               description={
                 <span>
-                  {gt("{amount} a month", { amount: formatUsd(limit.limitUsd) })}
+                  {gt`${{ amount: formatUsd(limit.limitUsd) }} a month`}
                   {limit.markupPercent > 0
-                    ? ` · ${gt("+{percent}% markup", { percent: limit.markupPercent })}`
+                    ? ` · ${gt`+${{ percent: limit.markupPercent }}% markup`}`
                     : ""}
                   {" · "}
                   {limit.providers.length === 0
-                    ? gt("No providers")
+                    ? gt`No providers`
                     : limit.providers
                         .map((provider) => names.get(jProviderKey(provider)) ?? provider.instanceId)
                         .join(", ")}
@@ -182,7 +180,7 @@ function CustomLimitDialog({
         key,
         provider,
         name: provider.instanceId,
-        environmentLabel: gt("Not connected"),
+        environmentLabel: gt`Not connected`,
         countable: true,
       })),
   ];
@@ -224,7 +222,7 @@ function CustomLimitDialog({
     <Dialog open onOpenChange={(open) => (open ? undefined : onCancel())}>
       <DialogPopup className="max-w-md">
         <DialogHeader>
-          <DialogTitle>{initial ? gt("Edit custom limit") : gt("Add a custom limit")}</DialogTitle>
+          <DialogTitle>{initial ? gt`Edit custom limit` : gt`Add a custom limit`}</DialogTitle>
           <DialogDescription>
             <T>
               Counts the priced usage of the chosen providers from 00:00 UTC on the 1st of each
@@ -248,7 +246,7 @@ function CustomLimitDialog({
               </Label>
               <Input
                 id="custom-limit-name"
-                placeholder={gt("Corporate API")}
+                placeholder={gt`Corporate API`}
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 autoFocus
@@ -327,7 +325,7 @@ function CustomLimitDialog({
             <T>Cancel</T>
           </Button>
           <Button form={formId} type="submit" disabled={!canSave}>
-            {initial ? gt("Save limit") : gt("Add limit")}
+            {initial ? gt`Save limit` : gt`Add limit`}
           </Button>
         </DialogFooter>
       </DialogPopup>

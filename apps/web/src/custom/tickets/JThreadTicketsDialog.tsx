@@ -84,9 +84,9 @@ function JThreadTicketsDialog({
   const validation = !dirty
     ? null
     : url === null
-      ? gt("Paste the ticket's http(s) URL.")
+      ? gt`Paste the ticket's http(s) URL.`
       : key === null
-        ? gt("Enter the ticket ID; it cannot be read from this URL.")
+        ? gt`Enter the ticket ID; it cannot be read from this URL.`
         : null;
 
   const submit = async () => {
@@ -97,7 +97,7 @@ function JThreadTicketsDialog({
     const result = await settlePromise(() => mutations.link(threadRef, url, key));
     setPending(false);
     if (result._tag === "Failure") {
-      setError(errorMessage(result, gt("Could not link the ticket.")));
+      setError(errorMessage(result, gt`Could not link the ticket.`));
       return;
     }
     if (tickets.length > 0) {
@@ -114,8 +114,7 @@ function JThreadTicketsDialog({
     setPending(true);
     const result = await settlePromise(() => mutations.unlink(threadRef, ticketUrl));
     setPending(false);
-    if (result._tag === "Failure")
-      setError(errorMessage(result, gt("Could not unlink the ticket.")));
+    if (result._tag === "Failure") setError(errorMessage(result, gt`Could not unlink the ticket.`));
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -128,7 +127,7 @@ function JThreadTicketsDialog({
     <Dialog open onOpenChange={(open) => (!open && !pending ? onClose() : undefined)}>
       <DialogPopup className="max-w-xl">
         <DialogHeader>
-          <DialogTitle>{tickets.length > 0 ? gt("Thread tickets") : gt("Link ticket")}</DialogTitle>
+          <DialogTitle>{tickets.length > 0 ? gt`Thread tickets` : gt`Link ticket`}</DialogTitle>
           <DialogDescription>
             <T>Link an issue-tracker ticket by its URL. T3 Code never contacts the tracker.</T>
           </DialogDescription>
@@ -154,7 +153,7 @@ function JThreadTicketsDialog({
                     type="button"
                     variant="ghost-destructive"
                     size="icon-xs"
-                    aria-label={gt("Unlink {key}", { key: ticket.key })}
+                    aria-label={gt`Unlink ${{ key: ticket.key }}`}
                     disabled={pending}
                     onClick={() => void unlink(ticket.url)}
                   >
@@ -167,7 +166,7 @@ function JThreadTicketsDialog({
           <Input
             ref={urlInputRef}
             placeholder="https://acme.atlassian.net/browse/PROJ-123"
-            aria-label={gt("Ticket URL")}
+            aria-label={gt`Ticket URL`}
             value={urlInput}
             onChange={(event) => {
               setDirty(true);
@@ -177,8 +176,8 @@ function JThreadTicketsDialog({
           />
           {url !== null && parsedKey === null ? (
             <Input
-              placeholder={gt("Ticket ID, such as {example}", { example: "PROJ-123" })}
-              aria-label={gt("Ticket ID")}
+              placeholder={gt`Ticket ID, such as ${{ example: "PROJ-123" }}`}
+              aria-label={gt`Ticket ID`}
               value={keyInput}
               onChange={(event) => setKeyInput(event.target.value)}
               onKeyDown={onKeyDown}
@@ -193,7 +192,7 @@ function JThreadTicketsDialog({
         </DialogPanel>
         <DialogFooter>
           <Button type="button" variant="outline" size="sm" onClick={onClose} disabled={pending}>
-            {tickets.length > 0 ? gt("Done") : gt("Cancel")}
+            {tickets.length > 0 ? gt`Done` : gt`Cancel`}
           </Button>
           <Button
             type="button"
@@ -201,7 +200,7 @@ function JThreadTicketsDialog({
             onClick={() => void submit()}
             disabled={pending || url === null || key === null}
           >
-            {pending ? gt("Saving...") : gt("Link", { $context: "verb, links a ticket" })}
+            {pending ? gt`Saving...` : gt({ context: "verb, links a ticket" })`Link`}
           </Button>
         </DialogFooter>
       </DialogPopup>

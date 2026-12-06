@@ -19,10 +19,10 @@ export function CustomBuildInfoRows() {
   const builtAt = new Date(buildInfo.builtAt);
   const refTypeLabel =
     buildInfo.refType === "tag"
-      ? gt("Tag", { $context: "git tag" })
+      ? gt({ context: "git tag" })`Tag`
       : buildInfo.refType === "branch"
-        ? gt("Branch", { $context: "git branch" })
-        : gt("Detached checkout");
+        ? gt({ context: "git branch" })`Branch`
+        : gt`Detached checkout`;
 
   return (
     <>
@@ -40,10 +40,7 @@ export function CustomBuildInfoRows() {
           </Text>
           <Text className="text-sm text-foreground-muted">
             {buildInfo.dirty
-              ? gt("{refType} {ref} with uncommitted changes", {
-                  refType: refTypeLabel,
-                  ref: buildInfo.refName,
-                })
+              ? gt`${{ refType: refTypeLabel }} ${{ ref: buildInfo.refName }} with uncommitted changes`
               : `${refTypeLabel} ${buildInfo.refName}`}
           </Text>
           <Text selectable className="font-t3-mono text-xs text-foreground-muted">
@@ -61,7 +58,7 @@ export function CustomBuildInfoRows() {
         />
         <View className="min-w-0 flex-1 gap-1">
           <Text className="text-lg text-foreground">
-            {gt("Built", { $context: "when the app was built" })}
+            {gt({ context: "when the app was built" })`Built`}
           </Text>
           <Text selectable className="text-sm text-foreground-muted">
             {Number.isNaN(builtAt.getTime()) ? buildInfo.builtAt : builtAtFormatter.format(builtAt)}
