@@ -5,6 +5,17 @@ All notable changes against the [upstream repo](https://github.com/pingdotgg/t3c
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.14-jardo.1] - Unreleased
+
+### Changed
+
+- Sidebar ticket badges sit with the pull request badge in the **Pull request** item of upstream's customizable sidebar thread rows, so moving or hiding that item moves or hides them too. The **Pull requests in sidebar** and **Tickets in sidebar** toggles still apply.
+- The fork's UI is translated into Polish, which upstream added.
+
+### Removed
+
+- Grok providers can no longer count towards custom usage limits, as upstream retired the Grok CLI provider.
+
 ## [0.1.11-jardo.1] - 2026-12-06
 
 ### Changed
