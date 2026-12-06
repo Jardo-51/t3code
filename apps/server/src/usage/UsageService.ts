@@ -795,7 +795,6 @@ export const make = Effect.gen(function* () {
               "sessions",
             ),
             fileName: "updates.jsonl",
-            refreshing: undefined,
             instanceId: ProviderInstanceId.make(id),
           };
         }),
