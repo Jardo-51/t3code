@@ -1,6 +1,12 @@
-import { MIN_SCHEDULED_TASK_INTERVAL_MS, type ScheduledTaskSchedule } from "@t3tools/contracts";
+import {
+  MIN_SCHEDULED_TASK_INTERVAL_MS,
+  parseScheduledTaskCron,
+  type ScheduledTaskSchedule,
+} from "@t3tools/contracts";
+import * as Cron from "effect/Cron";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
+import * as Result from "effect/Result";
 
 const MINUTE_MS = 60_000;
 
@@ -29,6 +35,17 @@ export function nextScheduledRunAt(
   if (schedule.type === "interval") {
     // Intervals advance elapsed time, including across daylight-saving changes.
     return DateTime.addDuration(from, effectiveIntervalMs(schedule.everyMs));
+  }
+  if (schedule.type === "cron") {
+    // Read the fields in the caller's zone, which is the host's local time in the service,
+    // as fixed-time schedules do.
+    const zone = DateTime.isZoned(from) ? from.zone : undefined;
+    const cron = parseScheduledTaskCron(schedule.expression, zone);
+    if (Result.isFailure(cron)) return null;
+    const next = Cron.next(cron.success, from);
+    return zone === undefined
+      ? DateTime.fromDateUnsafe(next)
+      : DateTime.makeZonedUnsafe(next, { timeZone: zone });
   }
 
   const time = parseTimeOfDay(schedule.timeOfDay);
@@ -62,6 +79,15 @@ export function isSameSchedule(a: ScheduledTaskSchedule, b: ScheduledTaskSchedul
   }
   if (a.type === "webhook") return b.type === "webhook";
   if (a.type === "once") return b.type === "once" && Date.parse(a.runAt) === Date.parse(b.runAt);
+  if (a.type === "cron") {
+    if (b.type !== "cron") return false;
+    // Compare parsed fields so `MON-FRI` and `1-5` do not reschedule a pending run.
+    const aCron = parseScheduledTaskCron(a.expression, "UTC");
+    const bCron = parseScheduledTaskCron(b.expression, "UTC");
+    return Result.isSuccess(aCron) && Result.isSuccess(bCron)
+      ? Cron.equals(aCron.success, bCron.success)
+      : a.expression === b.expression;
+  }
   if (b.type !== "fixed_time") return false;
   // Compare parsed times so padded-hour edits do not reschedule pending runs.
   const aTime = parseTimeOfDay(a.timeOfDay);
@@ -77,24 +103,25 @@ export function isSameSchedule(a: ScheduledTaskSchedule, b: ScheduledTaskSchedul
 
 const MISSED_FIXED_TIME_GRACE_MS = 10 * MINUTE_MS;
 
+/** A fixed-time or cron run found well after its time is skipped, not run late. Intervals run late. */
 export function isMissedFixedTimeRun(
   schedule: ScheduledTaskSchedule,
   dueAt: DateTime.DateTime,
   now: DateTime.DateTime,
 ): boolean {
-  if (schedule.type !== "fixed_time") return false;
+  if (schedule.type !== "fixed_time" && schedule.type !== "cron") return false;
   return DateTime.toEpochMillis(now) - DateTime.toEpochMillis(dueAt) > MISSED_FIXED_TIME_GRACE_MS;
 }
 
 /**
- * The fixed-time slot that `now` is no more than the grace period past, if any. A server
+ * The fixed-time or cron slot that `now` is no more than the grace period past, if any. A server
  * back after missing one slot can still be on time for a later one.
  */
 export function currentFixedTimeSlot(
   schedule: ScheduledTaskSchedule,
   now: DateTime.DateTime,
 ): DateTime.DateTime | null {
-  if (schedule.type !== "fixed_time") return null;
+  if (schedule.type !== "fixed_time" && schedule.type !== "cron") return null;
   // The search starts after `from`, so start just before the earliest slot still on time.
   const slot = nextScheduledRunAt(
     schedule,
