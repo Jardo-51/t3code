@@ -209,13 +209,8 @@ function repeatLabel(
   );
 }
 
-const cronHelp = (example: string) =>
-  `Minute, hour, day of month, month, weekday. ${example} runs every 30 minutes from 9:00 to 16:30 on weekdays.`;
-const CRON_HELP = cronHelp(DEFAULT_CRON_EXPRESSION);
-// Word joiners and no-break spaces keep the example on one line; screen readers get CRON_HELP.
-const CRON_HELP_VISIBLE = cronHelp(
-  [...DEFAULT_CRON_EXPRESSION.replaceAll(" ", "\u00a0")].join("\u2060"),
-);
+// Word joiners and no-break spaces keep the visible example on one line; screen readers get the plain one.
+const CRON_EXAMPLE_VISIBLE = [...DEFAULT_CRON_EXPRESSION.replaceAll(" ", "\u00a0")].join("\u2060");
 
 function FormField(props: {
   readonly label: string;
@@ -1366,13 +1361,17 @@ function TaskForm({
           ) : draft.schedule.mode === "cron" ? (
             <>
               <FormField
-                label="Cron expression"
+                label={gt`Cron expression`}
                 value={draft.schedule.cronExpression}
                 placeholder={DEFAULT_CRON_EXPRESSION}
                 disabled={saving}
                 borderTop
                 verbatim
-                hint={cronError === null ? CRON_HELP : `Error: ${cronError}`}
+                hint={
+                  cronError === null
+                    ? gt`Minute, hour, day of month, month, weekday. ${{ example: DEFAULT_CRON_EXPRESSION }} runs every 30 minutes from 9:00 to 16:30 on weekdays.`
+                    : gt`Error: ${{ error: cronError }}`
+                }
                 onChange={(cronExpression) =>
                   setDraft((current) => ({
                     ...current,
@@ -1387,7 +1386,8 @@ function TaskForm({
                     : "px-4 pb-3 text-sm text-danger-foreground"
                 }
               >
-                {cronError ?? CRON_HELP_VISIBLE}
+                {cronError ??
+                  gt`Minute, hour, day of month, month, weekday. ${{ example: CRON_EXAMPLE_VISIBLE }} runs every 30 minutes from 9:00 to 16:30 on weekdays.`}
               </Text>
             </>
           ) : draft.schedule.mode === "webhook" ? (
