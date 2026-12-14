@@ -46,9 +46,9 @@ export function ScheduledTaskCalendar({
     hour: number;
   } | null>(null);
   const now = useNowMinute();
-  const current = calendarWeekStart(`${now}:00Z`, timeZone, weekStartsOn ?? 1);
-  const start = DateTime.add(current, { days: offset * 7 });
-  const { days, hours, otherTasks } = scheduledTaskWeek(tasks, start);
+  const week = calendarWeekStart(`${now}:00Z`, timeZone, weekStartsOn ?? 1, offset);
+  const { start } = week;
+  const { days, hours, otherTasks } = scheduledTaskWeek(tasks, week);
   const zone = DateTime.zoneToString(start.zone);
   const today = DateTime.formatIsoDate(
     DateTime.makeZonedUnsafe(`${now}:00Z`, { timeZone: start.zone }),

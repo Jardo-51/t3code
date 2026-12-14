@@ -247,6 +247,26 @@ describe("webhook scheduled tasks", () => {
 });
 
 describe("scheduled task calendar", () => {
+  it("uses only the confirmed wall-clock run when the server zone is unavailable", () => {
+    const nextRunAt = new Date(2026, 11, 14, 14).toISOString();
+    const fixed = {
+      ...legacyTask,
+      nextRunAt,
+      schedule: { type: "fixed_time", timeOfDay: "09:00" },
+    } as const;
+    const cron = {
+      ...legacyTask,
+      nextRunAt,
+      schedule: { type: "cron", expression: "0 9 * * *" },
+    } as const;
+    const missing = scheduledTaskWeek([fixed], calendarWeekStart(nextRunAt, undefined, 1));
+    const invalid = scheduledTaskWeek([cron], calendarWeekStart(nextRunAt, "Unknown/Zone", 1));
+    expect(missing.hours[14]![0]).toEqual([{ task: fixed, minutes: [0] }]);
+    expect(invalid.hours[14]![0]).toEqual([{ task: cron, minutes: [0] }]);
+    expect(missing.hours.flat(2)).toHaveLength(1);
+    expect(invalid.hours.flat(2)).toHaveLength(1);
+  });
+
   it("keeps wall times in the environment zone while intervals advance through a DST change", () => {
     const nextRunAt = "2026-03-07T14:15:00Z";
     const start = calendarWeekStart(nextRunAt, "America/New_York", 1);

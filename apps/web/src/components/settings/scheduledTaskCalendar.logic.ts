@@ -12,13 +12,20 @@ export function calendarWeekStart(
   now: string,
   timeZone: string | undefined,
   firstDay: 0 | 1 | 2 | 3 | 4 | 5 | 6,
+  offset = 0,
 ) {
-  const zone = timeZone
-    ? Option.getOrElse(DateTime.zoneMakeNamed(timeZone), DateTime.zoneMakeLocal)
-    : DateTime.zoneMakeLocal();
-  return DateTime.startOf(DateTime.makeZonedUnsafe(now, { timeZone: zone }), "week", {
-    weekStartsOn: firstDay,
-  });
+  const serverZone = timeZone ? Option.getOrUndefined(DateTime.zoneMakeNamed(timeZone)) : undefined;
+  const current = DateTime.startOf(
+    DateTime.makeZonedUnsafe(now, { timeZone: serverZone ?? DateTime.zoneMakeLocal() }),
+    "week",
+    {
+      weekStartsOn: firstDay,
+    },
+  );
+  return {
+    start: DateTime.add(current, { days: offset * 7 }),
+    hasServerZone: serverZone !== undefined,
+  };
 }
 
 interface HourlyRuns {
@@ -29,7 +36,10 @@ interface HourlyRuns {
 const MINUTE_MS = 60_000;
 const allMinutes = Array.from({ length: 60 }, (_, minute) => minute);
 
-export function scheduledTaskWeek(tasks: readonly ScheduledTask[], start: DateTime.Zoned) {
+export function scheduledTaskWeek(
+  tasks: readonly ScheduledTask[],
+  { start, hasServerZone }: ReturnType<typeof calendarWeekStart>,
+) {
   const days = Array.from({ length: 7 }, (_, index) => DateTime.add(start, { days: index }));
   const end = DateTime.add(start, { days: 7 }).epochMilliseconds;
   const firstDay = DateTime.toParts(start).weekDay;
@@ -60,7 +70,8 @@ export function scheduledTaskWeek(tasks: readonly ScheduledTask[], start: DateTi
       shown = true;
     }
 
-    if (schedule.type === "once") {
+    // Older servers omit their zone. Only their next wall-clock run is known.
+    if (schedule.type === "once" || (!hasServerZone && schedule.type !== "interval")) {
       if (next >= start.epochMilliseconds) add(zoned(next));
     } else if (schedule.type === "interval") {
       const step = Math.max(MIN_SCHEDULED_TASK_INTERVAL_MS, schedule.everyMs);
