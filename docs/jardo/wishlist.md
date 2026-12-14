@@ -23,3 +23,4 @@
 - [[Feature]: Model unsent drafts as real threads in a draft state, shown in Sidebar V2](https://github.com/pingdotgg/t3code/discussions/6895)
 - [[Feature]: Add a Git history view](https://github.com/pingdotgg/t3code/discussions/6943)
 - [[Feature]: Add supported retention and compaction for unbounded local SQLite growth](https://github.com/pingdotgg/t3code/discussions/6897)
+- [Cron expressions for scheduled tasks](https://github.com/pingdotgg/t3code/discussions/19798) (added in this fork by adopting upstream PR [#32964](https://github.com/pingdotgg/t3code/pull/32964))
