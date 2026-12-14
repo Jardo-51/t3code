@@ -265,7 +265,13 @@ describe("scheduled task calendar", () => {
       nextRunAt,
       schedule: { type: "cron", expression: "*/15 9 * * *" },
     } as const;
-    const { hours } = scheduledTaskWeek([fixed, interval, cron], start);
+    const shifted = {
+      ...legacyTask,
+      nextRunAt: "2026-03-08T07:30:00Z",
+      schedule: { type: "cron", expression: "30 2 * * *" },
+    } as const;
+    const { hours } = scheduledTaskWeek([fixed, interval, cron, shifted], start);
+    expect(hours[3]![6]).toEqual([{ task: shifted, minutes: [30] }]);
     expect(hours[9]![5]).toEqual([
       { task: fixed, minutes: [15] },
       { task: interval, minutes: [15] },

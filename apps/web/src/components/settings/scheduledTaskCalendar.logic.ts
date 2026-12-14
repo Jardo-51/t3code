@@ -89,11 +89,13 @@ export function scheduledTaskWeek(tasks: readonly ScheduledTask[], start: DateTi
         if (run.epochMilliseconds >= next) add(run);
       }
     } else {
+      // The server can shift a run across a DST gap into an hour the expression doesn't match.
+      if (next >= start.epochMilliseconds) add(zoned(next));
       const parsed = parseScheduledTaskCron(schedule.expression, start.zone);
       if (Result.isSuccess(parsed)) {
         const cron = parsed.success;
         const minutes = cron.minutes.size ? [...cron.minutes] : allMinutes;
-        let cursor = Math.max(next, start.epochMilliseconds) - 1;
+        let cursor = Math.max(next, start.epochMilliseconds - 1);
         while (cursor < end) {
           const at = Cron.next(cron, cursor).getTime();
           if (at >= end || at <= cursor) break;
