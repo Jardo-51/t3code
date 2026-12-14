@@ -305,16 +305,17 @@ describe("scheduled task calendar", () => {
   });
 
   it("shows a one-time run only in its week and retains tasks without occurrences", () => {
-    const runAt = "2026-11-01T23:00:00Z";
+    // Santiago skips midnight on September 6. The next Sunday starts at midnight as usual.
+    const now = "2026-09-06T15:00:00Z";
+    const runAt = "2026-09-13T03:30:00Z";
     const once = { ...legacyTask, nextRunAt: runAt, schedule: { type: "once", runAt } } as const;
     const paused = { ...once, enabled: false, nextRunAt: null };
     const tasks = [once, paused];
     expect(
-      scheduledTaskWeek(tasks, calendarWeekStart("2026-11-01T12:00:00Z", "Europe/Berlin", 1))
-        .otherTasks,
+      scheduledTaskWeek(tasks, calendarWeekStart(now, "America/Santiago", 0)).otherTasks,
     ).toEqual(tasks);
-    const week = scheduledTaskWeek(tasks, calendarWeekStart(runAt, "Europe/Berlin", 1));
-    expect(week.hours[0]![0]).toEqual([{ task: once, minutes: [0] }]);
+    const week = scheduledTaskWeek(tasks, calendarWeekStart(now, "America/Santiago", 0, 1));
+    expect(week.hours[0]![0]).toEqual([{ task: once, minutes: [30] }]);
     expect(week.otherTasks).toEqual([paused]);
   });
 });

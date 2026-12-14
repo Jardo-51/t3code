@@ -8,6 +8,11 @@ import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
 import * as Result from "effect/Result";
 
+// A midnight DST gap can make one date start at 01:00. Don't carry that hour into later dates.
+function calendarDay(start: DateTime.Zoned, days: number) {
+  return DateTime.startOf(DateTime.add(start, { days }), "day");
+}
+
 export function calendarWeekStart(
   now: string,
   timeZone: string | undefined,
@@ -23,7 +28,7 @@ export function calendarWeekStart(
     },
   );
   return {
-    start: DateTime.add(current, { days: offset * 7 }),
+    start: calendarDay(current, offset * 7),
     hasServerZone: serverZone !== undefined,
   };
 }
@@ -40,8 +45,8 @@ export function scheduledTaskWeek(
   tasks: readonly ScheduledTask[],
   { start, hasServerZone }: ReturnType<typeof calendarWeekStart>,
 ) {
-  const days = Array.from({ length: 7 }, (_, index) => DateTime.add(start, { days: index }));
-  const end = DateTime.add(start, { days: 7 }).epochMilliseconds;
+  const days = Array.from({ length: 7 }, (_, index) => calendarDay(start, index));
+  const end = calendarDay(start, 7).epochMilliseconds;
   const firstDay = DateTime.toParts(start).weekDay;
   const hours = Array.from({ length: 24 }, () => days.map((): HourlyRuns[] => []));
   const otherTasks: ScheduledTask[] = [];
