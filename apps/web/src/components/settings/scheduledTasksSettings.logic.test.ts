@@ -11,6 +11,7 @@ import type {
   SidebarProjectGroupMember,
   SidebarProjectSnapshot,
 } from "../../sidebarProjectGrouping";
+import { calendarWeekStart, scheduledTaskWeek } from "./scheduledTaskCalendar.logic";
 import { resolveSettingsScope, type SettingsScopeSearch } from "./settingsScope";
 import {
   matchesScheduledTaskScope,
@@ -242,5 +243,52 @@ describe("webhook scheduled tasks", () => {
         filters: [{ id: "f1", path: "body.action", op: "in", value: " , " }],
       }),
     ).toBeNull();
+  });
+});
+
+describe("scheduled task calendar", () => {
+  it("keeps wall times in the environment zone while intervals advance through a DST change", () => {
+    const nextRunAt = "2026-03-07T14:15:00Z";
+    const start = calendarWeekStart(nextRunAt, "America/New_York", 1);
+    const fixed = {
+      ...legacyTask,
+      nextRunAt,
+      schedule: { type: "fixed_time", timeOfDay: "09:15", weekdays: [6, 0] },
+    } as const;
+    const interval = {
+      ...legacyTask,
+      nextRunAt,
+      schedule: { type: "interval", everyMs: 86_400_000 },
+    } as const;
+    const cron = {
+      ...legacyTask,
+      nextRunAt,
+      schedule: { type: "cron", expression: "*/15 9 * * *" },
+    } as const;
+    const { hours } = scheduledTaskWeek([fixed, interval, cron], start);
+    expect(hours[9]![5]).toEqual([
+      { task: fixed, minutes: [15] },
+      { task: interval, minutes: [15] },
+      { task: cron, minutes: [15, 30, 45] },
+    ]);
+    expect(hours[9]![6]).toEqual([
+      { task: cron, minutes: [0, 15, 30, 45] },
+      { task: fixed, minutes: [15] },
+    ]);
+    expect(hours[10]![6]).toEqual([{ task: interval, minutes: [15] }]);
+  });
+
+  it("shows a one-time run only in its week and retains tasks without occurrences", () => {
+    const runAt = "2026-11-01T23:00:00Z";
+    const once = { ...legacyTask, nextRunAt: runAt, schedule: { type: "once", runAt } } as const;
+    const paused = { ...once, enabled: false, nextRunAt: null };
+    const tasks = [once, paused];
+    expect(
+      scheduledTaskWeek(tasks, calendarWeekStart("2026-11-01T12:00:00Z", "Europe/Berlin", 1))
+        .otherTasks,
+    ).toEqual(tasks);
+    const week = scheduledTaskWeek(tasks, calendarWeekStart(runAt, "Europe/Berlin", 1));
+    expect(week.hours[0]![0]).toEqual([{ task: once, minutes: [0] }]);
+    expect(week.otherTasks).toEqual([paused]);
   });
 });

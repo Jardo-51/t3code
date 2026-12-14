@@ -93,6 +93,7 @@ import { ManagedNotice } from "../ManagedPolicy";
 import { readEnvironmentScope } from "~/state/session";
 import { useSettingsScope } from "./SettingsScopeContext";
 import { EnvironmentRow, useEnvironmentTransportLabel } from "./EnvironmentRow";
+import { ScheduledTaskCalendar } from "./ScheduledTaskCalendar";
 import { SettingsGroup } from "./SettingsGroup";
 import { settingsScopeEnvironmentLabel, settingsScopeEnvironmentLabels } from "./settingsScopeAxis";
 import {
@@ -457,6 +458,7 @@ export function ScheduledTasksSettings(target: {
   const setting = useSearchableSetting();
   const gt = useGT();
   const { scope, environments, connectedEnvironments, environment } = useSettingsScope();
+  const [view, setView] = useState<"list" | "calendar">("list");
   const [editor, setEditor] = useState<{
     environmentId: EnvironmentId;
     task: ScheduledTask | null;
@@ -522,18 +524,35 @@ export function ScheduledTasksSettings(target: {
         {...setting("scheduled-tasks")}
         variant="plain"
         headerAction={
-          <Button
-            size="xs"
-            variant="ghost-muted"
-            disabled={!creationEnvironment}
-            onClick={() =>
-              creationEnvironment &&
-              setEditor({ environmentId: creationEnvironment.environmentId, task: null })
-            }
-          >
-            <PlusIcon className="size-3" />
-            <T>New task</T>
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <ToggleGroup
+              aria-label={gt`Task view`}
+              variant="segmented"
+              value={[view]}
+              onValueChange={([next]) => {
+                if (next === "list" || next === "calendar") setView(next);
+              }}
+            >
+              <Toggle value="list">
+                <T>List</T>
+              </Toggle>
+              <Toggle value="calendar">
+                <T>Calendar</T>
+              </Toggle>
+            </ToggleGroup>
+            <Button
+              size="xs"
+              variant="ghost-muted"
+              disabled={!creationEnvironment}
+              onClick={() =>
+                creationEnvironment &&
+                setEditor({ environmentId: creationEnvironment.environmentId, task: null })
+              }
+            >
+              <PlusIcon className="size-3" />
+              <T>New task</T>
+            </Button>
+          </div>
         }
       >
         {scope.kind === "unavailable" ? (
@@ -558,6 +577,7 @@ export function ScheduledTasksSettings(target: {
           <ScheduledTaskEnvironmentList
             environmentId={linkedEnvironmentId}
             taskId={target.taskId}
+            calendar={view === "calendar"}
             onEdit={openForEdit}
           />
         ) : (
@@ -567,6 +587,7 @@ export function ScheduledTasksSettings(target: {
                 key={entry.environmentId}
                 environment={entry}
                 taskId={linkedEnvironmentId === entry.environmentId ? target.taskId : undefined}
+                calendar={view === "calendar"}
                 onEdit={openForEdit}
               />
             ))}
@@ -595,12 +616,14 @@ const scheduledTasksListAtom = environmentAtomList("web-scheduled-tasks-list", (
 );
 
 function ScheduledTaskEnvironmentList({
+  calendar,
   environmentId,
   taskId,
   onEdit,
 }: {
   readonly environmentId: EnvironmentId | undefined;
   readonly taskId: ScheduledTaskId | undefined;
+  readonly calendar: boolean;
   readonly onEdit: (environmentId: EnvironmentId, task: ScheduledTask) => void;
 }) {
   const messages = useMessages();
@@ -676,15 +699,15 @@ function ScheduledTaskEnvironmentList({
                 {connectionStatusTitle(environment.connection, messages)}
               </span>
             </EnvironmentRow>
-            {tasks?.map((task) => (
-              <ScheduledTaskRow
-                key={task.id}
+            {tasks && (
+              <ScheduledTaskRows
+                calendar={calendar}
+                tasks={tasks}
                 environmentId={environment.environmentId}
-                task={task}
                 timeZone={timeZone}
-                onEdit={() => onEdit(environment.environmentId, task)}
+                onEdit={onEdit}
               />
-            ))}
+            )}
           </div>
         );
       })}
@@ -745,12 +768,14 @@ function ScheduledTaskEnvironmentSubtitle({
 }
 
 function ScheduledTaskEnvironmentSection({
+  calendar,
   environment,
   taskId,
   onEdit,
 }: {
   readonly environment: EnvironmentPresentation;
   readonly taskId?: ScheduledTaskId | undefined;
+  readonly calendar: boolean;
   readonly onEdit: (environmentId: EnvironmentId, task: ScheduledTask) => void;
 }) {
   const gt = useGT();
@@ -805,19 +830,49 @@ function ScheduledTaskEnvironmentSection({
               description={gt`No tasks match this environment and project selection.`}
             />
           ) : (
-            tasks.map((task) => (
-              <ScheduledTaskRow
-                key={task.id}
-                environmentId={environment.environmentId}
-                task={task}
-                timeZone={tasksQuery.data?.timeZone}
-                onEdit={() => onEdit(environment.environmentId, task)}
-              />
-            ))
+            <ScheduledTaskRows
+              calendar={calendar}
+              tasks={tasks}
+              environmentId={environment.environmentId}
+              timeZone={tasksQuery.data?.timeZone}
+              onEdit={onEdit}
+            />
           )}
         </>
       )}
     </SettingsSection>
+  );
+}
+
+function ScheduledTaskRows({
+  calendar,
+  tasks,
+  environmentId,
+  timeZone,
+  onEdit,
+}: {
+  readonly calendar: boolean;
+  readonly tasks: readonly ScheduledTask[];
+  readonly environmentId: EnvironmentId;
+  readonly timeZone: string | undefined;
+  readonly onEdit: (environmentId: EnvironmentId, task: ScheduledTask) => void;
+}) {
+  const renderTask = (task: ScheduledTask, close?: () => void) => (
+    <ScheduledTaskRow
+      key={task.id}
+      environmentId={environmentId}
+      task={task}
+      timeZone={timeZone}
+      onEdit={() => {
+        close?.();
+        onEdit(environmentId, task);
+      }}
+    />
+  );
+  return calendar ? (
+    <ScheduledTaskCalendar tasks={tasks} timeZone={timeZone} renderTask={renderTask} />
+  ) : (
+    tasks.map((task) => renderTask(task))
   );
 }
 

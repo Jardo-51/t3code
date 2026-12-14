@@ -1,0 +1,123 @@
+import {
+  MIN_SCHEDULED_TASK_INTERVAL_MS,
+  parseScheduledTaskCron,
+  type ScheduledTask,
+} from "@t3tools/contracts";
+import * as Cron from "effect/Cron";
+import * as DateTime from "effect/DateTime";
+import * as Option from "effect/Option";
+import * as Result from "effect/Result";
+
+export function calendarWeekStart(
+  now: string,
+  timeZone: string | undefined,
+  firstDay: 0 | 1 | 2 | 3 | 4 | 5 | 6,
+) {
+  const zone = timeZone
+    ? Option.getOrElse(DateTime.zoneMakeNamed(timeZone), DateTime.zoneMakeLocal)
+    : DateTime.zoneMakeLocal();
+  return DateTime.startOf(DateTime.makeZonedUnsafe(now, { timeZone: zone }), "week", {
+    weekStartsOn: firstDay,
+  });
+}
+
+interface HourlyRuns {
+  task: ScheduledTask;
+  minutes: number[];
+}
+
+const MINUTE_MS = 60_000;
+const allMinutes = Array.from({ length: 60 }, (_, minute) => minute);
+
+export function scheduledTaskWeek(tasks: readonly ScheduledTask[], start: DateTime.Zoned) {
+  const days = Array.from({ length: 7 }, (_, index) => DateTime.add(start, { days: index }));
+  const end = DateTime.add(start, { days: 7 }).epochMilliseconds;
+  const firstDay = DateTime.toParts(start).weekDay;
+  const hours = Array.from({ length: 24 }, () => days.map((): HourlyRuns[] => []));
+  const otherTasks: ScheduledTask[] = [];
+
+  for (const task of tasks) {
+    const { schedule } = task;
+    const next = task.nextRunAt ? Date.parse(task.nextRunAt) : NaN;
+    if (
+      !task.enabled ||
+      task.blockedByPolicy !== undefined ||
+      !Number.isFinite(next) ||
+      next >= end ||
+      schedule.type === "webhook"
+    ) {
+      otherTasks.push(task);
+      continue;
+    }
+    const zoned = (ms: number) => DateTime.makeZonedUnsafe(ms, { timeZone: start.zone });
+    let shown = false;
+    function add(run: DateTime.Zoned, extraMinutes: readonly number[] = []) {
+      const { weekDay, hour, minute } = DateTime.toParts(run);
+      const cell = hours[hour]![(weekDay - firstDay + 7) % 7]!;
+      const last = cell.at(-1);
+      if (last?.task === task) last.minutes.push(minute, ...extraMinutes);
+      else cell.push({ task, minutes: [minute, ...extraMinutes] });
+      shown = true;
+    }
+
+    if (schedule.type === "once") {
+      if (next >= start.epochMilliseconds) add(zoned(next));
+    } else if (schedule.type === "interval") {
+      const step = Math.max(MIN_SCHEDULED_TASK_INTERVAL_MS, schedule.everyMs);
+      const skip = Math.max(0, Math.ceil((start.epochMilliseconds - next) / step));
+      let at = next + skip * step;
+      while (at < end) {
+        const run = zoned(at);
+        const { minute, second, millisecond } = DateTime.toParts(run);
+        // Convert once per hour even for a one-minute interval. Recompute at the
+        // next hour so repeated and skipped hours follow elapsed time.
+        const hourStart = at - minute * MINUTE_MS - second * 1000 - millisecond;
+        const remaining: number[] = [];
+        at += step;
+        while (at < end && at < hourStart + 60 * MINUTE_MS) {
+          remaining.push(Math.floor((at - hourStart) / MINUTE_MS));
+          at += step;
+        }
+        add(run, remaining);
+      }
+    } else if (schedule.type === "fixed_time") {
+      const [hour, minute] = schedule.timeOfDay.split(":").map(Number);
+      for (const day of days) {
+        if (schedule.weekdays?.length && !schedule.weekdays.includes(DateTime.toParts(day).weekDay))
+          continue;
+        const run = DateTime.mutate(day, (date) => date.setUTCHours(hour!, minute!, 0, 0));
+        if (run.epochMilliseconds >= next) add(run);
+      }
+    } else {
+      const parsed = parseScheduledTaskCron(schedule.expression, start.zone);
+      if (Result.isSuccess(parsed)) {
+        const cron = parsed.success;
+        const minutes = cron.minutes.size ? [...cron.minutes] : allMinutes;
+        let cursor = Math.max(next, start.epochMilliseconds) - 1;
+        while (cursor < end) {
+          const at = Cron.next(cron, cursor).getTime();
+          if (at >= end || at <= cursor) break;
+          const run = zoned(at);
+          const { minute } = DateTime.toParts(run);
+          // Skip the rest of a matching hour in one step, even for an every-minute cron.
+          // A run shifted out of a DST gap need not match the hour it landed in.
+          if (minutes.length > 1 && Cron.match(cron, run)) {
+            add(
+              run,
+              minutes.filter((value) => value > minute),
+            );
+            cursor = DateTime.endOf(run, "hour").epochMilliseconds;
+          } else {
+            add(run);
+            cursor = at;
+          }
+        }
+      }
+    }
+    if (!shown) otherTasks.push(task);
+  }
+  for (const row of hours) {
+    for (const cell of row) cell.sort((a, b) => a.minutes[0]! - b.minutes[0]!);
+  }
+  return { days, hours, otherTasks };
+}
