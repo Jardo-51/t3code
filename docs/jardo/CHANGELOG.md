@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.1.14-jardo.1] - Unreleased
 
+### Added
+
+- [#23](https://github.com/Jardo-51/t3code/pull/23) Scheduled tasks can run on a five-field cron expression (e.g. every 30 minutes during business hours on weekdays), read in the environment's local time (adopted upstream PR [#32964](https://github.com/pingdotgg/t3code/pull/32964)).
+
 ### Changed
 
 - Sidebar ticket badges sit with the pull request badge in the **Pull request** item of upstream's customizable sidebar thread rows, so moving or hiding that item moves or hides them too. The **Pull requests in sidebar** and **Tickets in sidebar** toggles still apply.
