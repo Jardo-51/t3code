@@ -221,7 +221,7 @@ function button(label: string) {
 describe("scheduled task batched edits", () => {
   it("submits the selected interval when saved before React commits", async () => {
     await act(async () => {
-      button("Interval").click();
+      button("Select Interval").click();
       button("Save changes").click();
     });
     expect(mocks.alert).not.toHaveBeenCalled();
