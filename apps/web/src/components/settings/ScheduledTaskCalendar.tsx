@@ -33,6 +33,8 @@ const TASK_COLORS = [
   "border-indigo-500 bg-indigo-500/10 hover:bg-indigo-500/20",
   "border-orange-500 bg-orange-500/10 hover:bg-orange-500/20",
 ];
+const INACTIVE_COLOR =
+  "border-muted-foreground/40 bg-muted/60 text-muted-foreground hover:bg-muted";
 
 function taskColors(tasks: readonly ScheduledTask[]) {
   const ordered = tasks.toSorted(
@@ -126,7 +128,7 @@ export function ScheduledTaskCalendar({
   const labels = {
     previousWeek: gt`Previous week`,
     nextWeek: gt`Next week`,
-    upcomingRuns: gt`Upcoming runs`,
+    scheduledRuns: gt`Scheduled runs`,
   };
   const locale = useFormattingLocale();
   const timestampFormat = useClientSettings((settings) => settings.timestampFormat);
@@ -182,7 +184,6 @@ export function ScheduledTaskCalendar({
               variant="ghost"
               size="icon-sm"
               aria-label={labels.previousWeek}
-              disabled={offset === 0}
               onClick={() => setOffset(offset - 1)}
             >
               <ChevronLeftIcon />
@@ -207,7 +208,7 @@ export function ScheduledTaskCalendar({
         </div>
         {otherTasks.length === tasks.length ? (
           <p className="px-4 py-3 text-sm text-muted-foreground">
-            <T>No upcoming runs this week</T>
+            <T>No runs this week</T>
           </p>
         ) : (
           <div
@@ -217,7 +218,7 @@ export function ScheduledTaskCalendar({
           >
             <table
               className="w-[calc(4.5rem+(100%-4.5rem)*7/var(--days))] table-fixed [--days:2] @min-[26rem]:[--days:3] @min-[35rem]:[--days:4] @min-[42rem]:[--days:5] @min-[52rem]:[--days:7] border-separate border-spacing-0 text-xs tabular-nums"
-              aria-label={labels.upcomingRuns}
+              aria-label={labels.scheduledRuns}
             >
               <thead className="sticky top-0 z-10 bg-card">
                 <tr>
@@ -253,7 +254,7 @@ export function ScheduledTaskCalendar({
                         key={days[day]!.epochMilliseconds}
                         className="space-y-1 border-b border-l border-border/50 p-0.5 align-top"
                       >
-                        {cell.map(({ task, key, runs }) => (
+                        {cell.map(({ task, key, inactive, runs }) => (
                           <button
                             key={key}
                             type="button"
@@ -270,7 +271,7 @@ export function ScheduledTaskCalendar({
                             }
                             className={cn(
                               "block w-full scroll-mt-9 cursor-pointer rounded-md border-s-2 px-1.5 py-1 text-start leading-4 font-medium wrap-anywhere focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                              colors.get(task.id),
+                              inactive ? INACTIVE_COLOR : colors.get(task.id),
                             )}
                           >
                             {task.title}

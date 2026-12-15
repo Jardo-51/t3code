@@ -122,22 +122,45 @@ describe("scheduled task calendar", () => {
       {
         task: frequent,
         key: `task:${Date.parse(nextRunAt)}`,
+        inactive: false,
         runs: { count: 12, first: 543, last: 598 },
       },
     ]);
     expect(week.rows.flatMap((row) => row.cells.flat())).toHaveLength(7 * 24 - 9);
   });
 
-  it("shows a one-time run only in its week and retains tasks without occurrences", () => {
+  it("shows a one-time run only in its week and greys out runs that won't happen", () => {
     // Santiago skips midnight on September 6. The next Sunday starts at midnight as usual.
     const now = "2026-09-06T15:00:00Z";
     const runAt = "2026-09-13T03:30:00Z";
     const once = { ...task, nextRunAt: runAt, schedule: { type: "once", runAt } } as const;
-    const paused = { ...once, enabled: false, nextRunAt: null };
-    const tasks = [once, paused];
+    const paused = { ...once, id: ScheduledTaskId.make("paused"), enabled: false, nextRunAt: null };
+    const webhook = {
+      ...task,
+      id: ScheduledTaskId.make("webhook"),
+      schedule: { type: "webhook", signature: null },
+    } as const;
+    const tasks = [once, paused, webhook];
     expect(scheduledTaskWeek(tasks, weekOf(now, "America/Santiago", 0)).otherTasks).toEqual(tasks);
     const week = scheduledTaskWeek(tasks, weekOf(now, "America/Santiago", 0, 1));
-    expect(tasksAt(week, 0, 0, 30)).toEqual([once]);
-    expect(week.otherTasks).toEqual([paused]);
+    expect(week.rows.find((row) => row.minuteOfDay === 30)?.cells[0]).toMatchObject([
+      { task: once, inactive: false },
+      { task: paused, inactive: true },
+    ]);
+    expect(week.otherTasks).toEqual([webhook]);
+  });
+
+  it("shows a disabled recurring task from today on", () => {
+    const now = "2026-12-16T15:00:00Z";
+    const disabled = {
+      ...task,
+      enabled: false,
+      schedule: { type: "fixed_time", timeOfDay: "09:00" },
+    } as const;
+    const week = scheduledTaskWeek([disabled], weekOf(now, "UTC", 1));
+    const runs = week.rows.find((row) => row.minuteOfDay === 9 * 60)?.cells;
+    expect(runs?.map((cell) => cell.length)).toEqual([0, 0, 1, 1, 1, 1, 1]);
+    expect(runs?.[2]).toMatchObject([{ task: disabled, inactive: true }]);
+    expect(week.otherTasks).toEqual([]);
   });
 });
