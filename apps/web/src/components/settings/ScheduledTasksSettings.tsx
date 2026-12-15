@@ -15,7 +15,7 @@ import {
   PlusIcon,
   Trash2Icon,
 } from "lucide-react";
-import { type ReactNode, useRef, useState } from "react";
+import { Fragment, type ReactNode, useRef, useState } from "react";
 import type {
   EnvironmentId,
   OrchestrationV2ThreadLaunchWorkspaceStrategy,
@@ -857,14 +857,15 @@ function ScheduledTaskRows({
   readonly timeZone: string | undefined;
   readonly onEdit: (environmentId: EnvironmentId, task: ScheduledTask) => void;
 }) {
-  const renderTask = (task: ScheduledTask, close?: () => void) => (
+  const renderTask = (task: ScheduledTask, closeDialog?: () => void) => (
     <ScheduledTaskRow
       key={task.id}
       environmentId={environmentId}
       task={task}
       timeZone={timeZone}
+      inlineActions={closeDialog !== undefined}
       onEdit={() => {
-        close?.();
+        closeDialog?.();
         onEdit(environmentId, task);
       }}
     />
@@ -911,11 +912,13 @@ function ScheduledTaskRow({
   environmentId,
   task,
   timeZone,
+  inlineActions,
   onEdit,
 }: {
   readonly environmentId: EnvironmentId;
   readonly task: ScheduledTask;
   readonly timeZone: string | undefined;
+  readonly inlineActions: boolean;
   readonly onEdit: () => void;
 }) {
   const messages = useMessages();
@@ -964,6 +967,24 @@ function ScheduledTaskRow({
       );
     }
   };
+  const disabled = busy || !canOperate;
+  const actions = [
+    { id: "edit", icon: PencilIcon, label: <T>Edit</T>, onClick: onEdit },
+    isWebhook
+      ? {
+          id: "deliveries",
+          icon: InboxIcon,
+          label: <T>Deliveries</T>,
+          onClick: () => setDeliveriesOpen(true),
+        }
+      : { id: "run", icon: PlayIcon, label: <T>Run now</T>, onClick: () => void act("run") },
+    {
+      id: "delete",
+      icon: Trash2Icon,
+      label: <T context="verb, delete the scheduled task">Delete</T>,
+      onClick: () => void act("delete"),
+    },
+  ];
   return (
     <SettingsRow
       title={task.title}
@@ -1006,49 +1027,53 @@ function ScheduledTaskRow({
         </div>
       }
       control={
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Switch
             checked={task.enabled}
-            disabled={busy || !canOperate}
+            disabled={disabled}
             aria-label={gt`Enable ${{ title: task.title }}`}
             onCheckedChange={() => void act("toggle")}
           />
-          <Menu>
-            <MenuTrigger
-              render={
-                <Button
-                  size="icon-sm"
-                  variant="ghost"
-                  disabled={busy || !canOperate}
-                  aria-label={gt`Actions for ${{ title: task.title }}`}
-                />
-              }
-            >
-              <MoreHorizontalIcon className="size-4" />
-            </MenuTrigger>
-            <MenuPopup align="end">
-              <MenuItem onClick={onEdit}>
-                <PencilIcon />
-                <T>Edit</T>
-              </MenuItem>
-              {isWebhook ? (
-                <MenuItem onClick={() => setDeliveriesOpen(true)}>
-                  <InboxIcon />
-                  <T>Deliveries</T>
-                </MenuItem>
-              ) : (
-                <MenuItem onClick={() => void act("run")}>
-                  <PlayIcon />
-                  <T>Run now</T>
-                </MenuItem>
-              )}
-              <MenuSeparator />
-              <MenuItem onClick={() => void act("delete")}>
-                <Trash2Icon />
-                <T context="verb, delete the scheduled task">Delete</T>
-              </MenuItem>
-            </MenuPopup>
-          </Menu>
+          {inlineActions ? (
+            actions.map(({ id, icon: Icon, label, onClick }) => (
+              <Button
+                key={id}
+                size="sm"
+                variant={id === "delete" ? "ghost-destructive" : "outline"}
+                disabled={disabled}
+                onClick={onClick}
+              >
+                <Icon className="hidden @min-[21rem]/settings-row:block" />
+                {label}
+              </Button>
+            ))
+          ) : (
+            <Menu>
+              <MenuTrigger
+                render={
+                  <Button
+                    size="icon-sm"
+                    variant="ghost"
+                    disabled={disabled}
+                    aria-label={gt`Actions for ${{ title: task.title }}`}
+                  />
+                }
+              >
+                <MoreHorizontalIcon className="size-4" />
+              </MenuTrigger>
+              <MenuPopup align="end">
+                {actions.map(({ id, icon: Icon, label, onClick }) => (
+                  <Fragment key={id}>
+                    {id === "delete" ? <MenuSeparator /> : null}
+                    <MenuItem onClick={onClick}>
+                      <Icon />
+                      {label}
+                    </MenuItem>
+                  </Fragment>
+                ))}
+              </MenuPopup>
+            </Menu>
+          )}
           {deliveriesOpen ? (
             <WebhookDeliveriesDialog
               environmentId={environmentId}
