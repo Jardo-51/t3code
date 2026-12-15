@@ -1,6 +1,6 @@
 import type { ScheduledTask, ScheduledTaskId } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
-import { T, useGT, useLocale } from "gt-react";
+import { T, useGT } from "gt-react";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 
@@ -8,6 +8,7 @@ import { observeResize } from "~/lib/observeResize";
 import { useStableCallback } from "~/hooks/useStableCallback";
 import { useNowMinute } from "../../hooks/useNowMinute";
 import { useClientSettings } from "../../hooks/useSettings";
+import { useFormattingLocale } from "../../i18n/I18nProvider";
 import { useWeekStartsOn } from "../../hooks/useWeekStartsOn";
 import { formatTimeOfDay } from "../../timestampFormat";
 import { cn } from "../../lib/utils";
@@ -110,7 +111,7 @@ export function ScheduledTaskCalendar({
   renderTask: (task: ScheduledTask, close?: () => void) => ReactNode;
 }) {
   const gt = useGT();
-  const locale = useLocale();
+  const locale = useFormattingLocale();
   const timestampFormat = useClientSettings((settings) => settings.timestampFormat);
   const viewport = useRef<HTMLDivElement>(null);
   const mountGrid = useStableCallback((grid: HTMLDivElement | null) => {
