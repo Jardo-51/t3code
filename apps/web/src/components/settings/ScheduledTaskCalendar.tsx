@@ -1,6 +1,6 @@
 import type { ScheduledTask, ScheduledTaskId } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
-import { T, useGT } from "gt-react";
+import { part, plural, T, useGT } from "gt-react";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 
@@ -101,6 +101,11 @@ function DayNavigation({ viewport }: { viewport: RefObject<HTMLDivElement | null
   );
 }
 
+function RunCount({ count }: { count: number }) {
+  const gt = useGT();
+  return gt`${plural({ count }, { one: part`${{ count }} run`, other: part`${{ count }} runs` })}`;
+}
+
 // A hook, so the grid is cached on the date and minute ticks don't rebuild it.
 function useCalendarToday(timeZone: string | undefined) {
   const now = useNowMinute();
@@ -135,6 +140,7 @@ export function ScheduledTaskCalendar({
     id: ScheduledTaskId;
     date: string;
     time: string;
+    runs: number | undefined;
   } | null>(null);
   const weekStartsOn = useWeekStartsOn();
   const today = useCalendarToday(timeZone);
@@ -247,7 +253,7 @@ export function ScheduledTaskCalendar({
                         key={days[day]!.epochMilliseconds}
                         className="space-y-1 border-b border-l border-border/50 p-0.5 align-top"
                       >
-                        {cell.map(({ task, key }) => (
+                        {cell.map(({ task, key, runs }) => (
                           <button
                             key={key}
                             type="button"
@@ -256,7 +262,10 @@ export function ScheduledTaskCalendar({
                               setSelection({
                                 id: task.id,
                                 date: dates.format(days[day]!.epochMilliseconds),
-                                time: time(minuteOfDay),
+                                time: runs
+                                  ? `${time(runs.first)}–${time(runs.last)}`
+                                  : time(minuteOfDay),
+                                runs: runs?.count,
                               })
                             }
                             className={cn(
@@ -265,6 +274,11 @@ export function ScheduledTaskCalendar({
                             )}
                           >
                             {task.title}
+                            {runs ? (
+                              <span className="block font-normal text-muted-foreground">
+                                <RunCount count={runs.count} />
+                              </span>
+                            ) : null}
                           </button>
                         ))}
                       </td>
@@ -294,7 +308,15 @@ export function ScheduledTaskCalendar({
               <DialogTitle>
                 {selection.date} · {zone}
               </DialogTitle>
-              <DialogDescription>{selection.time}</DialogDescription>
+              <DialogDescription>
+                {selection.time}
+                {selection.runs ? (
+                  <>
+                    {" · "}
+                    <RunCount count={selection.runs} />
+                  </>
+                ) : null}
+              </DialogDescription>
             </DialogHeader>
             <DialogPanel>{renderTask(selected, close)}</DialogPanel>
           </DialogPopup>

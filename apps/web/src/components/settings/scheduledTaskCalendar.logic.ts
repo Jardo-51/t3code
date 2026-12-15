@@ -45,9 +45,14 @@ export function calendarWeekStart(
 interface CalendarRun {
   task: ScheduledTask;
   key: string;
+  /** Set when the task's runs in this hour are collapsed into this one entry. */
+  runs?: { count: number; first: number; last: number };
 }
 
 const MINUTE_MS = 60_000;
+// More runs than this in one hour collapse into a single entry, so a one-minute
+// task renders one entry per hour instead of 1,440 rows.
+const MAX_RUNS_PER_HOUR = 4;
 const allMinutes = Array.from({ length: 60 }, (_, minute) => minute);
 
 export function scheduledTaskWeek(
@@ -88,9 +93,19 @@ export function scheduledTaskWeek(
       const { weekDay, hour, minute } = DateTime.toParts(run);
       const day = (weekDay - firstDay + 7) % 7;
       // The same task can run in both instances of a repeated hour.
-      const entry = { task, key: `${task.id}:${run.epochMilliseconds}` };
-      slot(hour * 60 + minute)[day]!.push(entry);
-      for (const extra of extraMinutes) slot(hour * 60 + extra)[day]!.push(entry);
+      const key = `${task.id}:${run.epochMilliseconds}`;
+      if (extraMinutes.length >= MAX_RUNS_PER_HOUR) {
+        const runs = {
+          count: extraMinutes.length + 1,
+          first: hour * 60 + minute,
+          last: hour * 60 + Math.max(...extraMinutes),
+        };
+        slot(hour * 60)[day]!.push({ task, key, runs });
+      } else {
+        const entry = { task, key };
+        slot(hour * 60 + minute)[day]!.push(entry);
+        for (const extra of extraMinutes) slot(hour * 60 + extra)[day]!.push(entry);
+      }
       shown = true;
     }
 

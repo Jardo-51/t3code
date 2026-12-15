@@ -109,6 +109,25 @@ describe("scheduled task calendar", () => {
     expect(tasksAt(week, 6, 10, 15)).toEqual([interval]);
   });
 
+  it("collapses a frequent task into one entry per hour", () => {
+    const nextRunAt = "2026-12-14T09:03:00Z";
+    const frequent = {
+      ...task,
+      nextRunAt,
+      schedule: { type: "interval", everyMs: 5 * 60_000 },
+    } as const;
+    const week = scheduledTaskWeek([frequent], weekOf(nextRunAt, "UTC", 1));
+    expect(week.rows.map((row) => row.minuteOfDay % 60)).toEqual(Array(24).fill(0));
+    expect(week.rows[9]?.cells[0]).toEqual([
+      {
+        task: frequent,
+        key: `task:${Date.parse(nextRunAt)}`,
+        runs: { count: 12, first: 543, last: 598 },
+      },
+    ]);
+    expect(week.rows.flatMap((row) => row.cells.flat())).toHaveLength(7 * 24 - 9);
+  });
+
   it("shows a one-time run only in its week and retains tasks without occurrences", () => {
     // Santiago skips midnight on September 6. The next Sunday starts at midnight as usual.
     const now = "2026-09-06T15:00:00Z";
