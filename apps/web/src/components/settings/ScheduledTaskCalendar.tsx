@@ -123,7 +123,7 @@ export function ScheduledTaskCalendar({
     minuteOfDay: number;
   } | null>(null);
   const now = useNowMinute();
-  const week = calendarWeekStart(`${now}:00Z`, timeZone, weekStartsOn ?? 1, offset);
+  const week = calendarWeekStart(`${now}:00Z`, timeZone, weekStartsOn, offset);
   const { start } = week;
   const colors = taskColors(tasks);
   const { days, rows, otherTasks } = scheduledTaskWeek(tasks, week);

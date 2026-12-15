@@ -1,6 +1,25 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { formatDayAwareTimestamp, formatUpcomingTimestamp } from "./timestampFormat";
+import {
+  formatDayAwareTimestamp,
+  formatUpcomingTimestamp,
+  resolveWeekStartsOn,
+} from "./timestampFormat";
+
+describe("system week start", () => {
+  it("uses the regional week start when Intl lacks week information", () => {
+    function withoutWeekInfo(tag: string) {
+      return Object.defineProperties(new Intl.Locale(tag), {
+        getWeekInfo: { value: undefined },
+        weekInfo: { value: undefined },
+      });
+    }
+    expect(resolveWeekStartsOn(withoutWeekInfo("en-US"))).toBe(0);
+    expect(resolveWeekStartsOn(withoutWeekInfo("en-GB"))).toBe(1);
+    expect(resolveWeekStartsOn(withoutWeekInfo("en-US-u-fw-mon"))).toBe(1);
+    expect(resolveWeekStartsOn(withoutWeekInfo("en-GB-u-fw-sun"))).toBe(0);
+  });
+});
 
 describe("timestamps in an explicit time zone", () => {
   // 23:00 UTC on July 1 is 7 PM on July 1 in New York, whatever the host zone.

@@ -163,7 +163,7 @@ function CustomSnoozeDialog() {
                             required
                             selected={date}
                             defaultMonth={date}
-                            {...(weekStartsOn === undefined ? {} : { weekStartsOn })}
+                            weekStartsOn={weekStartsOn}
                             disabled={{ before: today }}
                             onSelect={(selected) => {
                               setDate(selected);
