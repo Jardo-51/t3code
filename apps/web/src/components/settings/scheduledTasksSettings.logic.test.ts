@@ -11,7 +11,7 @@ import type {
   SidebarProjectGroupMember,
   SidebarProjectSnapshot,
 } from "../../sidebarProjectGrouping";
-import { calendarWeekStart, scheduledTaskWeek } from "./scheduledTaskCalendar.logic";
+import { calendarToday, calendarWeekStart, scheduledTaskWeek } from "./scheduledTaskCalendar.logic";
 import { resolveSettingsScope, type SettingsScopeSearch } from "./settingsScope";
 import {
   matchesScheduledTaskScope,
@@ -247,6 +247,15 @@ describe("webhook scheduled tasks", () => {
 });
 
 describe("scheduled task calendar", () => {
+  function weekOf(
+    now: string,
+    timeZone: string | undefined,
+    firstDay: 0 | 1 | 2 | 3 | 4 | 5 | 6,
+    offset?: number,
+  ) {
+    return calendarWeekStart(calendarToday(now, timeZone), timeZone, firstDay, offset);
+  }
+
   function tasksAt(
     week: ReturnType<typeof scheduledTaskWeek>,
     day: number,
@@ -269,8 +278,8 @@ describe("scheduled task calendar", () => {
       nextRunAt,
       schedule: { type: "cron", expression: "0 9 * * *" },
     } as const;
-    const missing = scheduledTaskWeek([fixed], calendarWeekStart(nextRunAt, undefined, 1));
-    const invalid = scheduledTaskWeek([cron], calendarWeekStart(nextRunAt, "Unknown/Zone", 1));
+    const missing = scheduledTaskWeek([fixed], weekOf(nextRunAt, undefined, 1));
+    const invalid = scheduledTaskWeek([cron], weekOf(nextRunAt, "Unknown/Zone", 1));
     expect(tasksAt(missing, 0, 14, 0)).toEqual([fixed]);
     expect(tasksAt(invalid, 0, 14, 0)).toEqual([cron]);
     expect(missing.rows.flatMap((row) => row.cells.flat())).toHaveLength(1);
@@ -279,7 +288,7 @@ describe("scheduled task calendar", () => {
 
   it("keeps wall times in the environment zone while intervals advance through a DST change", () => {
     const nextRunAt = "2026-03-07T14:15:00Z";
-    const start = calendarWeekStart(nextRunAt, "America/New_York", 1);
+    const start = weekOf(nextRunAt, "America/New_York", 1);
     const fixed = {
       ...legacyTask,
       id: ScheduledTaskId.make("fixed"),
@@ -322,10 +331,8 @@ describe("scheduled task calendar", () => {
     const once = { ...legacyTask, nextRunAt: runAt, schedule: { type: "once", runAt } } as const;
     const paused = { ...once, enabled: false, nextRunAt: null };
     const tasks = [once, paused];
-    expect(
-      scheduledTaskWeek(tasks, calendarWeekStart(now, "America/Santiago", 0)).otherTasks,
-    ).toEqual(tasks);
-    const week = scheduledTaskWeek(tasks, calendarWeekStart(now, "America/Santiago", 0, 1));
+    expect(scheduledTaskWeek(tasks, weekOf(now, "America/Santiago", 0)).otherTasks).toEqual(tasks);
+    const week = scheduledTaskWeek(tasks, weekOf(now, "America/Santiago", 0, 1));
     expect(tasksAt(week, 0, 0, 30)).toEqual([once]);
     expect(week.otherTasks).toEqual([paused]);
   });

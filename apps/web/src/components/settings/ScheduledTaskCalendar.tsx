@@ -21,7 +21,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "../ui/dialog";
-import { calendarWeekStart, scheduledTaskWeek } from "./scheduledTaskCalendar.logic";
+import { calendarToday, calendarWeekStart, scheduledTaskWeek } from "./scheduledTaskCalendar.logic";
 
 const TASK_COLORS = [
   "border-sky-500 bg-sky-500/10 hover:bg-sky-500/20",
@@ -101,6 +101,12 @@ function DayNavigation({ viewport }: { viewport: RefObject<HTMLDivElement | null
   );
 }
 
+// A hook, so the grid is cached on the date and minute ticks don't rebuild it.
+function useCalendarToday(timeZone: string | undefined) {
+  const now = useNowMinute();
+  return calendarToday(`${now}:00Z`, timeZone);
+}
+
 export function ScheduledTaskCalendar({
   tasks,
   timeZone,
@@ -111,6 +117,12 @@ export function ScheduledTaskCalendar({
   renderTask: (task: ScheduledTask, close?: () => void) => ReactNode;
 }) {
   const gt = useGT();
+  // gt calls stay above the other hooks, or React Compiler stops caching the grid below.
+  const labels = {
+    previousWeek: gt`Previous week`,
+    nextWeek: gt`Next week`,
+    upcomingRuns: gt`Upcoming runs`,
+  };
   const locale = useFormattingLocale();
   const timestampFormat = useClientSettings((settings) => settings.timestampFormat);
   const viewport = useRef<HTMLDivElement>(null);
@@ -121,19 +133,19 @@ export function ScheduledTaskCalendar({
   const [offset, setOffset] = useState(0);
   const [selection, setSelection] = useState<{
     id: ScheduledTaskId;
-    day: number;
-    minuteOfDay: number;
+    date: string;
+    time: string;
   } | null>(null);
-  const now = useNowMinute();
   const weekStartsOn = useWeekStartsOn();
-  const week = calendarWeekStart(`${now}:00Z`, timeZone, weekStartsOn, offset);
+  const today = useCalendarToday(timeZone);
+  // By id, so running or pausing the task from the dialog does not close it.
+  const selected = selection && tasks.find((task) => task.id === selection.id);
+  if (selection && !selected) setSelection(null);
+  const week = calendarWeekStart(today, timeZone, weekStartsOn, offset);
   const { start } = week;
   const colors = taskColors(tasks);
   const { days, rows, otherTasks } = scheduledTaskWeek(tasks, week);
   const zone = DateTime.zoneToString(start.zone);
-  const today = DateTime.formatIsoDate(
-    DateTime.makeZonedUnsafe(`${now}:00Z`, { timeZone: start.zone }),
-  );
   const dates = new Intl.DateTimeFormat(locale, {
     timeZone: zone,
     month: "short",
@@ -151,9 +163,6 @@ export function ScheduledTaskCalendar({
       `${Math.floor(minuteOfDay / 60)}:${String(minuteOfDay % 60).padStart(2, "0")}`,
       timestampFormat,
     );
-  // By id, so running or pausing the task from the dialog does not close it.
-  const selected = selection && tasks.find((task) => task.id === selection.id);
-  if (selection && !selected) setSelection(null);
   const close = () => setSelection(null);
   return (
     <>
@@ -166,7 +175,7 @@ export function ScheduledTaskCalendar({
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label={gt`Previous week`}
+              aria-label={labels.previousWeek}
               disabled={offset === 0}
               onClick={() => setOffset(offset - 1)}
             >
@@ -183,7 +192,7 @@ export function ScheduledTaskCalendar({
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label={gt`Next week`}
+              aria-label={labels.nextWeek}
               onClick={() => setOffset(offset + 1)}
             >
               <ChevronRightIcon />
@@ -202,7 +211,7 @@ export function ScheduledTaskCalendar({
           >
             <table
               className="w-[calc(4.5rem+(100%-4.5rem)*7/var(--days))] table-fixed [--days:2] @min-[26rem]:[--days:3] @min-[35rem]:[--days:4] @min-[42rem]:[--days:5] @min-[52rem]:[--days:7] border-separate border-spacing-0 text-xs tabular-nums"
-              aria-label={gt`Upcoming runs`}
+              aria-label={labels.upcomingRuns}
             >
               <thead className="sticky top-0 z-10 bg-card">
                 <tr>
@@ -243,7 +252,13 @@ export function ScheduledTaskCalendar({
                             key={key}
                             type="button"
                             aria-haspopup="dialog"
-                            onClick={() => setSelection({ id: task.id, day, minuteOfDay })}
+                            onClick={() =>
+                              setSelection({
+                                id: task.id,
+                                date: dates.format(days[day]!.epochMilliseconds),
+                                time: time(minuteOfDay),
+                              })
+                            }
                             className={cn(
                               "block w-full scroll-mt-9 cursor-pointer rounded-md border-s-2 px-1.5 py-1 text-start leading-4 font-medium wrap-anywhere focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                               colors.get(task.id),
@@ -277,9 +292,9 @@ export function ScheduledTaskCalendar({
           <DialogPopup>
             <DialogHeader>
               <DialogTitle>
-                {dates.format(days[selection.day]!.epochMilliseconds)} · {zone}
+                {selection.date} · {zone}
               </DialogTitle>
-              <DialogDescription>{time(selection.minuteOfDay)}</DialogDescription>
+              <DialogDescription>{selection.time}</DialogDescription>
             </DialogHeader>
             <DialogPanel>{renderTask(selected, close)}</DialogPanel>
           </DialogPopup>

@@ -13,20 +13,29 @@ function calendarDay(start: DateTime.Zoned, days: number) {
   return DateTime.startOf(DateTime.add(start, { days }), "day");
 }
 
+function calendarZone(timeZone: string | undefined) {
+  return timeZone ? Option.getOrUndefined(DateTime.zoneMakeNamed(timeZone)) : undefined;
+}
+
+/** The current date in the calendar's zone, so the week is rebuilt once a day, not every minute. */
+export function calendarToday(now: string, timeZone: string | undefined) {
+  const zone = calendarZone(timeZone) ?? DateTime.zoneMakeLocal();
+  return DateTime.formatIsoDate(DateTime.makeZonedUnsafe(now, { timeZone: zone }));
+}
+
 export function calendarWeekStart(
-  now: string,
+  today: string,
   timeZone: string | undefined,
   firstDay: 0 | 1 | 2 | 3 | 4 | 5 | 6,
   offset = 0,
 ) {
-  const serverZone = timeZone ? Option.getOrUndefined(DateTime.zoneMakeNamed(timeZone)) : undefined;
-  const current = DateTime.startOf(
-    DateTime.makeZonedUnsafe(now, { timeZone: serverZone ?? DateTime.zoneMakeLocal() }),
-    "week",
-    {
-      weekStartsOn: firstDay,
-    },
-  );
+  const serverZone = calendarZone(timeZone);
+  // Noon is never in a DST gap.
+  const noon = DateTime.makeZonedUnsafe(`${today}T12:00:00Z`, {
+    timeZone: serverZone ?? DateTime.zoneMakeLocal(),
+    adjustForTimeZone: true,
+  });
+  const current = DateTime.startOf(noon, "week", { weekStartsOn: firstDay });
   return {
     start: calendarDay(current, offset * 7),
     hasServerZone: serverZone !== undefined,
