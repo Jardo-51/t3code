@@ -2,12 +2,14 @@ import type { ScheduledTask, ScheduledTaskId } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 import { T, useGT, useLocale } from "gt-react";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 
+import { observeResize } from "~/lib/observeResize";
+import { useStableCallback } from "~/hooks/useStableCallback";
 import { useNowMinute } from "../../hooks/useNowMinute";
 import { useClientSettings } from "../../hooks/useSettings";
 import { formatTimeOfDay, weekStartsOn } from "../../timestampFormat";
-import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import {
   Dialog,
@@ -19,12 +21,82 @@ import {
 } from "../ui/dialog";
 import { calendarWeekStart, scheduledTaskWeek } from "./scheduledTaskCalendar.logic";
 
+const TASK_COLORS = [
+  "border-sky-500 bg-sky-500/10 hover:bg-sky-500/20",
+  "border-violet-500 bg-violet-500/10 hover:bg-violet-500/20",
+  "border-emerald-500 bg-emerald-500/10 hover:bg-emerald-500/20",
+  "border-amber-500 bg-amber-500/10 hover:bg-amber-500/20",
+  "border-rose-500 bg-rose-500/10 hover:bg-rose-500/20",
+  "border-fuchsia-500 bg-fuchsia-500/10 hover:bg-fuchsia-500/20",
+  "border-indigo-500 bg-indigo-500/10 hover:bg-indigo-500/20",
+  "border-orange-500 bg-orange-500/10 hover:bg-orange-500/20",
+];
+
+function taskColors(tasks: readonly ScheduledTask[]) {
+  const ordered = tasks.toSorted(
+    (a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id),
+  );
+  return new Map(ordered.map(({ id }, index) => [id, TASK_COLORS[index % TASK_COLORS.length]]));
+}
+
 function revealFirstRun(grid: HTMLDivElement | null) {
   const first = grid?.querySelector("tbody button");
   if (!grid || !first) return;
-  const distance = first.getBoundingClientRect().top - grid.getBoundingClientRect().top;
-  if (distance + first.clientHeight > grid.clientHeight)
-    grid.scrollTop = distance - grid.clientHeight / 3;
+  const bounds = grid.getBoundingClientRect();
+  const run = first.getBoundingClientRect();
+  const previous = first.closest("tr")?.previousElementSibling;
+  const top = previous?.getBoundingClientRect().top ?? run.top;
+  grid.scrollTop += top - bounds.top - (grid.querySelector("thead")?.clientHeight ?? 0);
+  if (run.right > bounds.right) grid.scrollLeft += run.right - bounds.right;
+}
+
+function DayNavigation({ viewport }: { viewport: RefObject<HTMLDivElement | null> }) {
+  const gt = useGT();
+  const [canGoBack, setCanGoBack] = useState(false);
+  const [canGoForward, setCanGoForward] = useState(false);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Keep the day arrows in sync with scrolling and viewport changes.
+  useEffect(() => {
+    const grid = viewport.current;
+    if (!grid) return;
+    const update = () => {
+      setCanGoBack(grid.scrollLeft > 1);
+      setCanGoForward(grid.scrollLeft + grid.clientWidth < grid.scrollWidth - 1);
+    };
+    const stopObserving = observeResize(grid, update);
+    grid.addEventListener("scroll", update);
+    return () => {
+      stopObserving();
+      grid.removeEventListener("scroll", update);
+    };
+  }, [viewport]);
+  function move(direction: number) {
+    const grid = viewport.current;
+    if (!grid) return;
+    const day = grid.querySelector("th[scope=col]");
+    if (day) grid.scrollBy({ left: direction * day.getBoundingClientRect().width });
+  }
+  return (
+    <div className="flex justify-around @min-[52rem]:hidden">
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label={gt`Previous day`}
+        disabled={!canGoBack}
+        onClick={() => move(-1)}
+      >
+        <ChevronLeftIcon />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label={gt`Next day`}
+        disabled={!canGoForward}
+        onClick={() => move(1)}
+      >
+        <ChevronRightIcon />
+      </Button>
+    </div>
+  );
 }
 
 export function ScheduledTaskCalendar({
@@ -39,16 +111,22 @@ export function ScheduledTaskCalendar({
   const gt = useGT();
   const locale = useLocale();
   const timestampFormat = useClientSettings((settings) => settings.timestampFormat);
+  const viewport = useRef<HTMLDivElement>(null);
+  const mountGrid = useStableCallback((grid: HTMLDivElement | null) => {
+    viewport.current = grid;
+    revealFirstRun(grid);
+  });
   const [offset, setOffset] = useState(0);
   const [selection, setSelection] = useState<{
     id: ScheduledTaskId;
     day: number;
-    hour: number;
+    minuteOfDay: number;
   } | null>(null);
   const now = useNowMinute();
   const week = calendarWeekStart(`${now}:00Z`, timeZone, weekStartsOn ?? 1, offset);
   const { start } = week;
-  const { days, hours, otherTasks } = scheduledTaskWeek(tasks, week);
+  const colors = taskColors(tasks);
+  const { days, rows, otherTasks } = scheduledTaskWeek(tasks, week);
   const zone = DateTime.zoneToString(start.zone);
   const today = DateTime.formatIsoDate(
     DateTime.makeZonedUnsafe(`${now}:00Z`, { timeZone: start.zone }),
@@ -65,10 +143,16 @@ export function ScheduledTaskCalendar({
     day: "numeric",
   });
   const range = dates.formatRange(start.epochMilliseconds, days[6]!.epochMilliseconds);
-  const time = (hour: number, minute: number) =>
-    formatTimeOfDay(`${hour}:${String(minute).padStart(2, "0")}`, timestampFormat);
+  const time = (minuteOfDay: number) =>
+    formatTimeOfDay(
+      `${Math.floor(minuteOfDay / 60)}:${String(minuteOfDay % 60).padStart(2, "0")}`,
+      timestampFormat,
+    );
   const selected =
-    selection && hours[selection.hour]![selection.day]!.find((run) => run.task.id === selection.id);
+    selection &&
+    rows
+      .find((row) => row.minuteOfDay === selection.minuteOfDay)
+      ?.cells[selection.day]?.find((run) => run.task.id === selection.id)?.task;
   if (selection && !selected) setSelection(null);
   const close = () => setSelection(null);
   return (
@@ -112,17 +196,19 @@ export function ScheduledTaskCalendar({
           </p>
         ) : (
           <div
-            ref={revealFirstRun}
+            ref={mountGrid}
             key={start.epochMilliseconds}
-            className="max-h-[55vh] overflow-auto rounded-b-xl border-t border-border/50"
+            className="@container max-h-[60vh] snap-x snap-mandatory scroll-ps-18 overflow-auto rounded-b-xl border-t border-border/50"
           >
             <table
-              className="w-full min-w-[42rem] table-fixed border-separate border-spacing-0 text-xs tabular-nums"
+              className="w-[calc(4.5rem+(100%-4.5rem)*7/var(--days))] table-fixed [--days:2] @min-[26rem]:[--days:3] @min-[35rem]:[--days:4] @min-[42rem]:[--days:5] @min-[52rem]:[--days:7] border-separate border-spacing-0 text-xs tabular-nums"
               aria-label={gt`Upcoming runs`}
             >
               <thead className="sticky top-0 z-10 bg-card">
                 <tr>
-                  <th className="sticky left-0 w-18 border-b bg-card" />
+                  <th className="sticky left-0 z-10 w-18 border-b bg-card">
+                    <DayNavigation viewport={viewport} />
+                  </th>
                   {days.map((day) => {
                     const date = DateTime.formatIsoDate(day);
                     return (
@@ -130,7 +216,7 @@ export function ScheduledTaskCalendar({
                         scope="col"
                         key={date}
                         aria-current={date === today ? "date" : undefined}
-                        className="border-b border-l py-2 font-medium text-muted-foreground aria-[current=date]:bg-primary/10 aria-[current=date]:text-primary"
+                        className="snap-start border-b border-l py-2 font-medium text-muted-foreground aria-[current=date]:bg-primary/10 aria-[current=date]:text-primary"
                       >
                         {weekday.format(day.epochMilliseconds)}
                       </th>
@@ -139,42 +225,33 @@ export function ScheduledTaskCalendar({
                 </tr>
               </thead>
               <tbody>
-                {hours.map((row, hour) => (
-                  <tr key={time(hour, 0)}>
+                {rows.map(({ minuteOfDay, cells }) => (
+                  <tr key={minuteOfDay}>
                     <th
                       scope="row"
-                      className="sticky left-0 h-7 border-b border-border/50 bg-card px-2 py-1 text-right align-top text-2xs font-normal whitespace-nowrap text-muted-foreground"
+                      className="sticky left-0 h-7 border-b border-border/50 bg-card px-2 py-1.5 text-right align-top text-2xs font-medium whitespace-nowrap text-muted-foreground"
                     >
-                      {time(hour, 0)}
+                      {time(minuteOfDay)}
                     </th>
-                    {row.map((cell, day) => (
+                    {cells.map((cell, day) => (
                       <td
                         key={days[day]!.epochMilliseconds}
                         className="space-y-1 border-b border-l border-border/50 p-0.5 align-top"
                       >
-                        {cell.map(({ task, minutes }) => {
-                          const first = time(hour, minutes[0]!);
-                          return (
-                            <SharedTooltipTrigger
-                              key={task.id}
-                              label={task.title}
-                              render={
-                                <button
-                                  type="button"
-                                  aria-haspopup="dialog"
-                                  onClick={() => setSelection({ id: task.id, day, hour })}
-                                  className="block w-full rounded-md border-s-2 border-primary/60 bg-primary/10 px-1.5 py-1 text-start hover:bg-primary/20 focus-visible:ring-inset focus-visible:ring-2 focus-visible:ring-ring"
-                                />
-                              }
-                            >
-                              <span className="block truncate text-3xs">
-                                {first}
-                                {minutes.length > 1 ? ` +${minutes.length - 1}` : null}
-                              </span>
-                              <span className="block truncate font-medium">{task.title}</span>
-                            </SharedTooltipTrigger>
-                          );
-                        })}
+                        {cell.map(({ task, key }) => (
+                          <button
+                            key={key}
+                            type="button"
+                            aria-haspopup="dialog"
+                            onClick={() => setSelection({ id: task.id, day, minuteOfDay })}
+                            className={cn(
+                              "block w-full scroll-mt-9 cursor-pointer rounded-md border-s-2 px-1.5 py-1 text-start leading-4 font-medium wrap-anywhere focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                              colors.get(task.id),
+                            )}
+                          >
+                            {task.title}
+                          </button>
+                        ))}
                       </td>
                     ))}
                   </tr>
@@ -202,11 +279,9 @@ export function ScheduledTaskCalendar({
               <DialogTitle>
                 {dates.format(days[selection.day]!.epochMilliseconds)} · {zone}
               </DialogTitle>
-              <DialogDescription className="max-h-32 overflow-y-auto">
-                {selected.minutes.map((minute) => time(selection.hour, minute)).join(", ")}
-              </DialogDescription>
+              <DialogDescription>{time(selection.minuteOfDay)}</DialogDescription>
             </DialogHeader>
-            <DialogPanel>{renderTask(selected.task, close)}</DialogPanel>
+            <DialogPanel>{renderTask(selected, close)}</DialogPanel>
           </DialogPopup>
         </Dialog>
       ) : null}

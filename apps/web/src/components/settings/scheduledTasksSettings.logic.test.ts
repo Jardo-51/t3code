@@ -247,6 +247,16 @@ describe("webhook scheduled tasks", () => {
 });
 
 describe("scheduled task calendar", () => {
+  function tasksAt(
+    week: ReturnType<typeof scheduledTaskWeek>,
+    day: number,
+    hour: number,
+    minute: number,
+  ) {
+    const row = week.rows.find((entry) => entry.minuteOfDay === hour * 60 + minute);
+    return row?.cells[day]?.map((run) => run.task);
+  }
+
   it("uses only the confirmed wall-clock run when the server zone is unavailable", () => {
     const nextRunAt = new Date(2026, 11, 14, 14).toISOString();
     const fixed = {
@@ -261,10 +271,10 @@ describe("scheduled task calendar", () => {
     } as const;
     const missing = scheduledTaskWeek([fixed], calendarWeekStart(nextRunAt, undefined, 1));
     const invalid = scheduledTaskWeek([cron], calendarWeekStart(nextRunAt, "Unknown/Zone", 1));
-    expect(missing.hours[14]![0]).toEqual([{ task: fixed, minutes: [0] }]);
-    expect(invalid.hours[14]![0]).toEqual([{ task: cron, minutes: [0] }]);
-    expect(missing.hours.flat(2)).toHaveLength(1);
-    expect(invalid.hours.flat(2)).toHaveLength(1);
+    expect(tasksAt(missing, 0, 14, 0)).toEqual([fixed]);
+    expect(tasksAt(invalid, 0, 14, 0)).toEqual([cron]);
+    expect(missing.rows.flatMap((row) => row.cells.flat())).toHaveLength(1);
+    expect(invalid.rows.flatMap((row) => row.cells.flat())).toHaveLength(1);
   });
 
   it("keeps wall times in the environment zone while intervals advance through a DST change", () => {
@@ -272,36 +282,37 @@ describe("scheduled task calendar", () => {
     const start = calendarWeekStart(nextRunAt, "America/New_York", 1);
     const fixed = {
       ...legacyTask,
+      id: ScheduledTaskId.make("fixed"),
       nextRunAt,
       schedule: { type: "fixed_time", timeOfDay: "09:15", weekdays: [6, 0] },
     } as const;
     const interval = {
       ...legacyTask,
+      id: ScheduledTaskId.make("interval"),
       nextRunAt,
       schedule: { type: "interval", everyMs: 86_400_000 },
     } as const;
     const cron = {
       ...legacyTask,
+      id: ScheduledTaskId.make("cron"),
       nextRunAt,
       schedule: { type: "cron", expression: "*/15 9 * * *" },
     } as const;
     const shifted = {
       ...legacyTask,
+      id: ScheduledTaskId.make("shifted"),
       nextRunAt: "2026-03-08T07:30:00Z",
       schedule: { type: "cron", expression: "30 2 * * *" },
     } as const;
-    const { hours } = scheduledTaskWeek([fixed, interval, cron, shifted], start);
-    expect(hours[3]![6]).toEqual([{ task: shifted, minutes: [30] }]);
-    expect(hours[9]![5]).toEqual([
-      { task: fixed, minutes: [15] },
-      { task: interval, minutes: [15] },
-      { task: cron, minutes: [15, 30, 45] },
-    ]);
-    expect(hours[9]![6]).toEqual([
-      { task: cron, minutes: [0, 15, 30, 45] },
-      { task: fixed, minutes: [15] },
-    ]);
-    expect(hours[10]![6]).toEqual([{ task: interval, minutes: [15] }]);
+    const week = scheduledTaskWeek([fixed, interval, cron, shifted], start);
+    expect(tasksAt(week, 6, 3, 30)).toEqual([shifted]);
+    expect(tasksAt(week, 5, 9, 0)).toEqual([]);
+    expect(tasksAt(week, 5, 9, 15)).toEqual([fixed, interval, cron]);
+    expect(tasksAt(week, 5, 9, 30)).toEqual([cron]);
+    expect(tasksAt(week, 5, 9, 45)).toEqual([cron]);
+    expect(tasksAt(week, 6, 9, 0)).toEqual([cron]);
+    expect(tasksAt(week, 6, 9, 15)).toEqual([fixed, cron]);
+    expect(tasksAt(week, 6, 10, 15)).toEqual([interval]);
   });
 
   it("shows a one-time run only in its week and retains tasks without occurrences", () => {
@@ -315,7 +326,7 @@ describe("scheduled task calendar", () => {
       scheduledTaskWeek(tasks, calendarWeekStart(now, "America/Santiago", 0)).otherTasks,
     ).toEqual(tasks);
     const week = scheduledTaskWeek(tasks, calendarWeekStart(now, "America/Santiago", 0, 1));
-    expect(week.hours[0]![0]).toEqual([{ task: once, minutes: [30] }]);
+    expect(tasksAt(week, 0, 0, 30)).toEqual([once]);
     expect(week.otherTasks).toEqual([paused]);
   });
 });

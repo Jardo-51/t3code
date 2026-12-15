@@ -519,7 +519,7 @@ export function ScheduledTasksSettings(target: {
       (entry) => entry.environmentId === defaultEnvironment?.environmentId,
     ) ?? permittedEnvironments[0];
   return (
-    <SettingsPageContainer>
+    <SettingsPageContainer width={view === "calendar" ? "expanded" : "readable"}>
       <SettingsSection
         {...setting("scheduled-tasks")}
         variant="plain"

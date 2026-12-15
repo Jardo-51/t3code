@@ -33,9 +33,9 @@ export function calendarWeekStart(
   };
 }
 
-interface HourlyRuns {
+interface CalendarRun {
   task: ScheduledTask;
-  minutes: number[];
+  key: string;
 }
 
 const MINUTE_MS = 60_000;
@@ -48,7 +48,16 @@ export function scheduledTaskWeek(
   const days = Array.from({ length: 7 }, (_, index) => calendarDay(start, index));
   const end = calendarDay(start, 7).epochMilliseconds;
   const firstDay = DateTime.toParts(start).weekDay;
-  const hours = Array.from({ length: 24 }, () => days.map((): HourlyRuns[] => []));
+  const slots = new Map<number, CalendarRun[][]>();
+  function slot(minuteOfDay: number) {
+    let cells = slots.get(minuteOfDay);
+    if (!cells) {
+      cells = days.map(() => []);
+      slots.set(minuteOfDay, cells);
+    }
+    return cells;
+  }
+  for (let hour = 0; hour < 24; hour++) slot(hour * 60);
   const otherTasks: ScheduledTask[] = [];
 
   for (const task of tasks) {
@@ -68,10 +77,11 @@ export function scheduledTaskWeek(
     let shown = false;
     function add(run: DateTime.Zoned, extraMinutes: readonly number[] = []) {
       const { weekDay, hour, minute } = DateTime.toParts(run);
-      const cell = hours[hour]![(weekDay - firstDay + 7) % 7]!;
-      const last = cell.at(-1);
-      if (last?.task === task) last.minutes.push(minute, ...extraMinutes);
-      else cell.push({ task, minutes: [minute, ...extraMinutes] });
+      const day = (weekDay - firstDay + 7) % 7;
+      // The same task can run in both instances of a repeated hour.
+      const entry = { task, key: `${task.id}:${run.epochMilliseconds}` };
+      slot(hour * 60 + minute)[day]!.push(entry);
+      for (const extra of extraMinutes) slot(hour * 60 + extra)[day]!.push(entry);
       shown = true;
     }
 
@@ -134,8 +144,8 @@ export function scheduledTaskWeek(
     }
     if (!shown) otherTasks.push(task);
   }
-  for (const row of hours) {
-    for (const cell of row) cell.sort((a, b) => a.minutes[0]! - b.minutes[0]!);
-  }
-  return { days, hours, otherTasks };
+  const rows = [...slots]
+    .toSorted(([a], [b]) => a - b)
+    .map(([minuteOfDay, cells]) => ({ minuteOfDay, cells }));
+  return { days, rows, otherTasks };
 }
