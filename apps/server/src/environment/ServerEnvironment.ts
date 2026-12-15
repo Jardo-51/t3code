@@ -63,9 +63,11 @@ export function resolveHostWeekStartsOn(env: NodeJS.ProcessEnv) {
   const tag = (env.LC_ALL || env.LC_TIME || env.LANG)?.split(/[.@]/)[0];
   if (!tag || tag === "C" || tag === "POSIX") return undefined;
   try {
-    const locale = new Intl.Locale(tag.replaceAll("_", "-"));
-    const firstDay = locale.getWeekInfo().firstDay;
-    return ([0, 1, 2, 3, 4, 5, 6] as const)[firstDay % 7];
+    // Node 22 has only the older `weekInfo` getter.
+    const locale: Intl.Locale & { readonly weekInfo?: { readonly firstDay: number } } =
+      new Intl.Locale(tag.replaceAll("_", "-"));
+    const firstDay = locale.getWeekInfo?.().firstDay ?? locale.weekInfo?.firstDay;
+    return firstDay === undefined ? undefined : ([0, 1, 2, 3, 4, 5, 6] as const)[firstDay % 7];
   } catch {
     return undefined;
   }
