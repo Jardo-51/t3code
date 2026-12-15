@@ -150,11 +150,8 @@ export function ScheduledTaskCalendar({
       `${Math.floor(minuteOfDay / 60)}:${String(minuteOfDay % 60).padStart(2, "0")}`,
       timestampFormat,
     );
-  const selected =
-    selection &&
-    rows
-      .find((row) => row.minuteOfDay === selection.minuteOfDay)
-      ?.cells[selection.day]?.find((run) => run.task.id === selection.id)?.task;
+  // By id, so running or pausing the task from the dialog does not close it.
+  const selected = selection && tasks.find((task) => task.id === selection.id);
   if (selection && !selected) setSelection(null);
   const close = () => setSelection(null);
   return (
