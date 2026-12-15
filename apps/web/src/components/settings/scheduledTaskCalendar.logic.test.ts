@@ -116,7 +116,8 @@ describe("scheduled task calendar", () => {
       nextRunAt,
       schedule: { type: "interval", everyMs: 5 * 60_000 },
     } as const;
-    const week = scheduledTaskWeek([frequent], weekOf(nextRunAt, "UTC", 1));
+    const start = weekOf(nextRunAt, "UTC", 1);
+    const week = scheduledTaskWeek([frequent], start);
     expect(week.rows.map((row) => row.minuteOfDay % 60)).toEqual(Array(24).fill(0));
     expect(week.rows[9]?.cells[0]).toEqual([
       {
@@ -127,6 +128,13 @@ describe("scheduled task calendar", () => {
       },
     ]);
     expect(week.rows.flatMap((row) => row.cells.flat())).toHaveLength(7 * 24 - 9);
+
+    const cron = { ...frequent, schedule: { type: "cron", expression: "*/5 * * * *" } } as const;
+    const cronWeek = scheduledTaskWeek([{ ...cron, nextRunAt: "2026-12-14T09:05:00Z" }], start);
+    expect(cronWeek.rows.map((row) => row.minuteOfDay % 60)).toEqual(Array(24).fill(0));
+    expect(cronWeek.rows[9]?.cells[0]).toMatchObject([
+      { runs: { count: 11, first: 545, last: 595 } },
+    ]);
   });
 
   it("shows a one-time run only in its week and greys out runs that won't happen", () => {
