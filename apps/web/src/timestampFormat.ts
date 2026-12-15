@@ -84,7 +84,12 @@ const weekLocale =
   (browserLocale?.includes("-fw-")
     ? browserLocale
     : Intl.DateTimeFormat().resolvedOptions().locale);
-export const weekStartsOn = resolveWeekStartsOn(new Intl.Locale(weekLocale));
+const localeWeekStart = resolveWeekStartsOn(new Intl.Locale(weekLocale));
+
+export function systemWeekStartsOn(localHostWeekStart?: WeekdayIndex): WeekdayIndex {
+  if (timestampLocale || weekLocale.includes("-fw-")) return localeWeekStart;
+  return localHostWeekStart ?? localeWeekStart;
+}
 
 // A formatter keeps the default zone it was built in, so default-zone formatters run in UTC
 // on the wall-clock time, which Date reads from the current zone.

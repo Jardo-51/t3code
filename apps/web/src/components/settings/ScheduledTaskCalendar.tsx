@@ -8,7 +8,8 @@ import { observeResize } from "~/lib/observeResize";
 import { useStableCallback } from "~/hooks/useStableCallback";
 import { useNowMinute } from "../../hooks/useNowMinute";
 import { useClientSettings } from "../../hooks/useSettings";
-import { formatTimeOfDay, weekStartsOn } from "../../timestampFormat";
+import { useWeekStartsOn } from "../../hooks/useWeekStartsOn";
+import { formatTimeOfDay } from "../../timestampFormat";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import {
@@ -123,6 +124,7 @@ export function ScheduledTaskCalendar({
     minuteOfDay: number;
   } | null>(null);
   const now = useNowMinute();
+  const weekStartsOn = useWeekStartsOn();
   const week = calendarWeekStart(`${now}:00Z`, timeZone, weekStartsOn, offset);
   const { start } = week;
   const colors = taskColors(tasks);
