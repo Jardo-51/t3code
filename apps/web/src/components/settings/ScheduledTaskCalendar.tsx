@@ -43,14 +43,23 @@ function taskColors(tasks: readonly ScheduledTask[]) {
 }
 
 function revealFirstRun(grid: HTMLDivElement | null) {
-  const first = grid?.querySelector("tbody button");
-  if (!grid || !first) return;
+  if (!grid) return;
+  const first =
+    grid.querySelector("tbody button[data-upcoming]") ?? grid.querySelector("tbody button");
+  const today = grid.querySelector("thead th[aria-current=date]");
   const bounds = grid.getBoundingClientRect();
-  const run = first.getBoundingClientRect();
-  const previous = first.closest("tr")?.previousElementSibling;
-  const top = previous?.getBoundingClientRect().top ?? run.top;
-  grid.scrollTop += top - bounds.top - (grid.querySelector("thead")?.clientHeight ?? 0);
-  if (run.right > bounds.right) grid.scrollLeft += run.right - bounds.right;
+  const run = first?.getBoundingClientRect();
+  if (first && run) {
+    const previous = first.closest("tr")?.previousElementSibling;
+    const top = previous?.getBoundingClientRect().top ?? run.top;
+    grid.scrollTop += top - bounds.top - (grid.querySelector("thead")?.clientHeight ?? 0);
+  }
+  if (today) {
+    const timeColumn = grid.querySelector("thead th")?.clientWidth ?? 0;
+    grid.scrollLeft += today.getBoundingClientRect().left - bounds.left - timeColumn;
+  } else if (run && run.right > bounds.right) {
+    grid.scrollLeft += run.right - bounds.right;
+  }
 }
 
 function DayNavigation({ viewport }: { viewport: RefObject<HTMLDivElement | null> }) {
@@ -258,6 +267,7 @@ export function ScheduledTaskCalendar({
                             key={key}
                             type="button"
                             aria-haspopup="dialog"
+                            data-upcoming={paused || past ? undefined : ""}
                             onClick={() =>
                               setSelection({
                                 id: task.id,
