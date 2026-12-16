@@ -5,6 +5,7 @@ import { expect, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";
 import * as TestClock from "effect/testing/TestClock";
 
@@ -430,6 +431,63 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodePlatformCrypto.layer))(
         yield* TestClock.adjust("30 days");
         expect(yield* use(used)).toBe("refused");
       }).pipe(Effect.provide(layerEnvironmentAuth({ mode: "web", host: "192.168.1.50" }))),
+    );
+
+    it.effect("keeps a browser cookie alive while used on this machine, and nowhere else", () =>
+      Effect.gen(function* () {
+        const serverAuth = yield* EnvironmentAuth.EnvironmentAuth;
+        const sessions = yield* SessionStore.SessionStore;
+        const day = 24 * 60 * 60 * 1000;
+        const pair = Effect.gen(function* () {
+          const pairing = yield* serverAuth.issuePairingCredential();
+          return (yield* serverAuth.createBrowserSession(pairing.credential, requestMetadata))
+            .sessionToken;
+        });
+        const request = (token: string, remoteAddress: string, forwardedFor?: string) =>
+          ({
+            source: { remoteAddress },
+            cookies: { [sessions.cookieName]: token },
+            headers: {
+              host: "localhost:13773",
+              ...(forwardedFor ? { "x-forwarded-for": forwardedFor } : {}),
+            },
+          }) as never;
+        const refresh = (token: string, remoteAddress: string, forwardedFor?: string) =>
+          serverAuth
+            .refreshLocalBrowserSession(request(token, remoteAddress, forwardedFor))
+            .pipe(Effect.map(Option.getOrUndefined));
+        const authenticated = (token: string) =>
+          serverAuth
+            .getSessionState(request(token, "127.0.0.1"))
+            .pipe(Effect.map((state) => state.authenticated));
+        const issuedAt = (yield* DateTime.now).epochMilliseconds;
+        const local = yield* pair;
+        const remote = yield* pair;
+        const proxied = yield* pair;
+        const revoked = yield* pair;
+
+        // Within a day of its full lifetime, the cookie is left as it is.
+        yield* TestClock.adjust("12 hours");
+        expect(yield* refresh(local, "127.0.0.1")).toBeUndefined();
+
+        yield* TestClock.adjust("468 hours");
+        const refreshed = yield* refresh(local, "::ffff:127.0.0.1");
+        expect(refreshed?.expiresAt.epochMilliseconds).toBe(issuedAt + 50 * day);
+        expect(yield* refresh(remote, "100.101.102.103")).toBeUndefined();
+        // A local proxy such as Tailscale Serve names the device it forwards for.
+        expect(yield* refresh(proxied, "127.0.0.1", "100.101.102.103")).toBeUndefined();
+        expect(yield* serverAuth.revokeSession((yield* sessions.verify(revoked)).sessionId)).toBe(
+          true,
+        );
+        expect(yield* refresh(revoked, "127.0.0.1")).toBeUndefined();
+
+        // Day 40: past the original 30 days, so only the refreshed cookie still signs in.
+        yield* TestClock.adjust("20 days");
+        expect(yield* authenticated(refreshed!.token)).toBe(true);
+        expect(yield* authenticated(local)).toBe(false);
+        expect(yield* authenticated(remote)).toBe(false);
+        expect(yield* authenticated(proxied)).toBe(false);
+      }).pipe(Effect.provide(layerEnvironmentAuth({ mode: "web" }))),
     );
 
     it.effect("preserves pairing grants after rejecting scopes they do not grant", () =>

@@ -48,6 +48,7 @@ import * as ServerSecretStore from "./ServerSecretStore.ts";
 import * as SessionStore from "./SessionStore.ts";
 import { REUSABLE_DEV_SESSION_EXPIRES_AT, resolveReusableDevAuth } from "./ReusableDevAuth.ts";
 import { verifyRequestDpopProof } from "./dpop.ts";
+import { deriveAuthClientMetadata } from "./utils.ts";
 import { DESKTOP_RENDERER_ORIGINS } from "../httpCors.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as ManagedLimits from "../policy/managedLimits.ts";
@@ -94,6 +95,7 @@ const PEER_LINK_RENEWAL_STEP = Duration.days(1);
 // the device stays signed in while used. One idle for the whole window pairs again.
 const RENEWABLE_ACCESS_TOKEN_TTL = Duration.hours(1);
 const RENEWABLE_SESSION_WINDOW = Duration.days(30);
+const BROWSER_SESSION_REFRESH_STEP = Duration.days(1);
 const PAIRING_LINK_SUBJECT = "one-time-token";
 
 export interface McpClientSession {
@@ -506,6 +508,13 @@ export class EnvironmentAuth extends Context.Service<
     readonly getSessionState: (
       request: HttpServerRequest.HttpServerRequest,
     ) => Effect.Effect<AuthSessionState, ServerAuthInternalError>;
+    /** A fresh cookie token for a browser on this machine whose session has aged a step. */
+    readonly refreshLocalBrowserSession: (
+      request: HttpServerRequest.HttpServerRequest,
+    ) => Effect.Effect<
+      Option.Option<{ readonly token: string; readonly expiresAt: DateTime.Utc }>,
+      ServerAuthInternalError
+    >;
     readonly createBrowserSession: (
       credential: string,
       requestMetadata: AuthClientMetadata,
@@ -954,6 +963,33 @@ export const make = Effect.gen(function* () {
       ),
       Effect.withSpan("EnvironmentAuth.getSessionState"),
     );
+
+  // Only a browser on this machine keeps its cookie alive: whoever can copy that cookie already
+  // runs as this user, while one copied off another device should still lapse.
+  const refreshLocalBrowserSession: EnvironmentAuth["Service"]["refreshLocalBrowserSession"] =
+    Effect.fn("EnvironmentAuth.refreshLocalBrowserSession")(function* (request) {
+      const credential = selectRequestCredential(
+        request,
+        sessions.cookieName,
+        sessions.legacyCookieName,
+      );
+      const ipAddress = deriveAuthClientMetadata({ request }).ipAddress;
+      if (
+        credential === undefined ||
+        !isBrowserCookieCredential(credential.source) ||
+        !isBrowserOriginAllowed(request, trustedBrowserOrigins) ||
+        ipAddress === undefined ||
+        !isLocalLoopbackHost(ipAddress)
+      ) {
+        return Option.none();
+      }
+      return yield* sessions
+        .refreshBrowserSession(credential.token, BROWSER_SESSION_REFRESH_STEP)
+        .pipe(
+          Effect.catchIf(SessionStore.isSessionCredentialInvalidError, () => Effect.succeedNone),
+          Effect.mapError((cause) => new ServerAuthSessionCredentialValidationError({ cause })),
+        );
+    });
 
   // T3 Connect credential issuance, DPoP exchanges and device revocation take turns. Two mints
   // at once would open two requests with one code, and a revoke landing between an exchange
@@ -1769,6 +1805,7 @@ export const make = Effect.gen(function* () {
       return Effect.succeed(descriptor);
     }),
     getSessionState,
+    refreshLocalBrowserSession,
     createBrowserSession,
     exchangeBootstrapCredentialForAccessToken,
     renewAccessToken,
