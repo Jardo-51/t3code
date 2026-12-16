@@ -36,17 +36,13 @@ export function calendarWeekStart(
     adjustForTimeZone: true,
   });
   const current = DateTime.startOf(noon, "week", { weekStartsOn: firstDay });
-  return {
-    start: calendarDay(current, offset * 7),
-    today: DateTime.startOf(noon, "day").epochMilliseconds,
-    hasServerZone: serverZone !== undefined,
-  };
+  return { start: calendarDay(current, offset * 7), hasServerZone: serverZone !== undefined };
 }
 
 interface CalendarRun {
   task: ScheduledTask;
   key: string;
-  /** The task won't run here: it is disabled or blocked, or this run already happened. */
+  /** The task won't run here: it is disabled or blocked, or the run is before its next run. */
   inactive: boolean;
   /** Set when the task's runs in this hour are collapsed into this one entry. */
   runs?: { count: number; first: number; last: number };
@@ -60,7 +56,7 @@ const allMinutes = Array.from({ length: 60 }, (_, minute) => minute);
 
 export function scheduledTaskWeek(
   tasks: readonly ScheduledTask[],
-  { start, today, hasServerZone }: ReturnType<typeof calendarWeekStart>,
+  { start, hasServerZone }: ReturnType<typeof calendarWeekStart>,
 ) {
   const days = Array.from({ length: 7 }, (_, index) => calendarDay(start, index));
   const end = calendarDay(start, 7).epochMilliseconds;
@@ -84,12 +80,12 @@ export function scheduledTaskWeek(
         ? Date.parse(task.nextRunAt)
         : NaN;
     const inactive = !Number.isFinite(next);
-    if (next >= end || schedule.type === "webhook") {
+    if (schedule.type === "webhook") {
       otherTasks.push(task);
       continue;
     }
-    // Inactive recurring tasks show what they would run from today on.
-    const from = inactive ? Math.max(today, start.epochMilliseconds) : next;
+    // Recurring runs are projected over the whole week; those before the next run are greyed out.
+    const from = Math.max(Date.parse(task.createdAt), start.epochMilliseconds);
     const zoned = (ms: number) => DateTime.makeZonedUnsafe(ms, { timeZone: start.zone });
     let shown = false;
     function add(run: DateTime.Zoned, extraMinutes: readonly number[] = []) {
@@ -97,17 +93,20 @@ export function scheduledTaskWeek(
       const day = (weekDay - firstDay + 7) % 7;
       // The same task can run in both instances of a repeated hour.
       const key = `${task.id}:${run.epochMilliseconds}`;
+      const past = (at: number) =>
+        inactive || run.epochMilliseconds + (at - minute) * MINUTE_MS < next;
       if (extraMinutes.length >= MAX_RUNS_PER_HOUR) {
+        const last = Math.max(...extraMinutes);
         const runs = {
           count: extraMinutes.length + 1,
           first: hour * 60 + minute,
-          last: hour * 60 + Math.max(...extraMinutes),
+          last: hour * 60 + last,
         };
-        slot(hour * 60)[day]!.push({ task, key, inactive, runs });
+        slot(hour * 60)[day]!.push({ task, key, inactive: past(last), runs });
       } else {
-        const entry = { task, key, inactive };
-        slot(hour * 60 + minute)[day]!.push(entry);
-        for (const extra of extraMinutes) slot(hour * 60 + extra)[day]!.push(entry);
+        for (const at of [minute, ...extraMinutes]) {
+          slot(hour * 60 + at)[day]!.push({ task, key, inactive: past(at) });
+        }
       }
       shown = true;
     }
@@ -117,12 +116,11 @@ export function scheduledTaskWeek(
       if (at >= start.epochMilliseconds && at < end) add(zoned(at));
     } else if (!hasServerZone && schedule.type !== "interval") {
       // Older servers omit their zone. Only their next wall-clock run is known.
-      if (next >= start.epochMilliseconds) add(zoned(next));
+      if (next >= start.epochMilliseconds && next < end) add(zoned(next));
     } else if (schedule.type === "interval") {
       const step = Math.max(MIN_SCHEDULED_TASK_INTERVAL_MS, schedule.everyMs);
       const phase = inactive ? Date.parse(task.lastRunAt ?? task.createdAt) : next;
-      const skip = Math.max(0, Math.ceil((Math.max(from, start.epochMilliseconds) - phase) / step));
-      let at = phase + skip * step;
+      let at = phase + Math.ceil((from - phase) / step) * step;
       while (at < end) {
         const run = zoned(at);
         const { minute, second, millisecond } = DateTime.toParts(run);
@@ -149,16 +147,20 @@ export function scheduledTaskWeek(
       const parsed = parseScheduledTaskCron(schedule.expression, start.zone);
       const cron = Result.isSuccess(parsed) ? parsed.success : undefined;
       // The server can shift a run across a DST gap into an hour the expression doesn't match.
-      // Cron.next would skip that run, so place it directly.
-      if (next >= start.epochMilliseconds && !(cron && Cron.match(cron, zoned(next)))) {
-        add(zoned(next));
-      }
+      // Cron.next may skip that run, so place it directly.
+      const shifted =
+        next >= start.epochMilliseconds && next < end && !(cron && Cron.match(cron, zoned(next)));
+      if (shifted) add(zoned(next));
       if (cron) {
         const minutes = cron.minutes.size ? [...cron.minutes] : allMinutes;
-        let cursor = inactive ? from - 1 : Math.max(next - 1, start.epochMilliseconds - 1);
+        let cursor = from - 1;
         while (cursor < end) {
           const at = Cron.next(cron, cursor).getTime();
           if (at >= end || at <= cursor) break;
+          if (shifted && at === next) {
+            cursor = at;
+            continue;
+          }
           const run = zoned(at);
           const { minute } = DateTime.toParts(run);
           // Skip the rest of a matching hour in one step, even for an every-minute cron.

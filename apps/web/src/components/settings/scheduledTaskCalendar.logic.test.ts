@@ -74,26 +74,28 @@ describe("scheduled task calendar", () => {
   it("keeps wall times in the environment zone while intervals advance through a DST change", () => {
     const nextRunAt = "2026-03-07T14:15:00Z";
     const start = weekOf(nextRunAt, "America/New_York", 1);
+    const recurring = { ...task, createdAt: nextRunAt };
     const fixed = {
-      ...task,
+      ...recurring,
       id: ScheduledTaskId.make("fixed"),
       nextRunAt,
       schedule: { type: "fixed_time", timeOfDay: "09:15", weekdays: [6, 0] },
     } as const;
     const interval = {
-      ...task,
+      ...recurring,
       id: ScheduledTaskId.make("interval"),
       nextRunAt,
       schedule: { type: "interval", everyMs: 86_400_000 },
     } as const;
     const cron = {
-      ...task,
+      ...recurring,
       id: ScheduledTaskId.make("cron"),
       nextRunAt,
       schedule: { type: "cron", expression: "*/15 9 * * *" },
     } as const;
     const shifted = {
       ...task,
+      createdAt: "2026-03-07T00:00:00Z",
       id: ScheduledTaskId.make("shifted"),
       nextRunAt: "2026-03-08T07:30:00Z",
       schedule: { type: "cron", expression: "30 2 * * *" },
@@ -127,13 +129,14 @@ describe("scheduled task calendar", () => {
         runs: { count: 12, first: 543, last: 598 },
       },
     ]);
-    expect(week.rows.flatMap((row) => row.cells.flat())).toHaveLength(7 * 24 - 9);
+    expect(week.rows.flatMap((row) => row.cells.flat())).toHaveLength(7 * 24);
+    expect(week.rows[8]?.cells[0]).toMatchObject([{ inactive: true }]);
 
     const cron = { ...frequent, schedule: { type: "cron", expression: "*/5 * * * *" } } as const;
     const cronWeek = scheduledTaskWeek([{ ...cron, nextRunAt: "2026-12-14T09:05:00Z" }], start);
     expect(cronWeek.rows.map((row) => row.minuteOfDay % 60)).toEqual(Array(24).fill(0));
     expect(cronWeek.rows[9]?.cells[0]).toMatchObject([
-      { runs: { count: 11, first: 545, last: 595 } },
+      { inactive: false, runs: { count: 12, first: 540, last: 595 } },
     ]);
   });
 
@@ -158,17 +161,32 @@ describe("scheduled task calendar", () => {
     expect(week.otherTasks).toEqual([webhook]);
   });
 
-  it("shows a disabled recurring task from today on", () => {
-    const now = "2026-12-16T15:00:00Z";
-    const disabled = {
+  it("greys out a recurring task's runs before its next run, and all runs of a disabled one", () => {
+    const now = "2026-12-16T05:00:00Z";
+    const daily = {
       ...task,
-      enabled: false,
+      createdAt: "2026-12-01T00:00:00Z",
+      nextRunAt: "2026-12-16T09:00:00Z",
       schedule: { type: "fixed_time", timeOfDay: "09:00" },
     } as const;
-    const week = scheduledTaskWeek([disabled], weekOf(now, "UTC", 1));
+    const disabled = { ...daily, id: ScheduledTaskId.make("disabled"), enabled: false };
+    const week = scheduledTaskWeek([daily, disabled], weekOf(now, "UTC", 1));
     const runs = week.rows.find((row) => row.minuteOfDay === 9 * 60)?.cells;
-    expect(runs?.map((cell) => cell.length)).toEqual([0, 0, 1, 1, 1, 1, 1]);
-    expect(runs?.[2]).toMatchObject([{ task: disabled, inactive: true }]);
+    expect(runs?.map((cell) => cell.map((run) => run.inactive))).toEqual([
+      [true, true],
+      [true, true],
+      [false, true],
+      [false, true],
+      [false, true],
+      [false, true],
+      [false, true],
+    ]);
     expect(week.otherTasks).toEqual([]);
+
+    const previous = scheduledTaskWeek([daily], weekOf(now, "UTC", 1, -1));
+    const before = previous.rows.find((row) => row.minuteOfDay === 9 * 60)?.cells;
+    expect(before?.map((cell) => cell.length)).toEqual([1, 1, 1, 1, 1, 1, 1]);
+    expect(before?.flat().every((run) => run.inactive)).toBe(true);
+    expect(scheduledTaskWeek([daily], weekOf(now, "UTC", 1, -3)).otherTasks).toEqual([daily]);
   });
 });
