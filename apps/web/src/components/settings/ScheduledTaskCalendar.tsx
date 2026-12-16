@@ -33,8 +33,7 @@ const TASK_COLORS = [
   "border-indigo-500 bg-indigo-500/10 hover:bg-indigo-500/20",
   "border-orange-500 bg-orange-500/10 hover:bg-orange-500/20",
 ];
-const INACTIVE_COLOR =
-  "border-muted-foreground/40 bg-muted/60 text-muted-foreground hover:bg-muted";
+const PAUSED_COLOR = "border-muted-foreground/40 bg-muted/60 text-muted-foreground hover:bg-muted";
 
 function taskColors(tasks: readonly ScheduledTask[]) {
   const ordered = tasks.toSorted(
@@ -254,7 +253,7 @@ export function ScheduledTaskCalendar({
                         key={days[day]!.epochMilliseconds}
                         className="space-y-1 border-b border-l border-border/50 p-0.5 align-top"
                       >
-                        {cell.map(({ task, key, inactive, runs }) => (
+                        {cell.map(({ task, key, paused, past, runs }) => (
                           <button
                             key={key}
                             type="button"
@@ -271,7 +270,8 @@ export function ScheduledTaskCalendar({
                             }
                             className={cn(
                               "block w-full scroll-mt-9 cursor-pointer rounded-md border-s-2 px-1.5 py-1 text-start leading-4 font-medium wrap-anywhere focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                              inactive ? INACTIVE_COLOR : colors.get(task.id),
+                              paused ? PAUSED_COLOR : colors.get(task.id),
+                              past && "opacity-60",
                             )}
                           >
                             {task.title}

@@ -42,8 +42,10 @@ export function calendarWeekStart(
 interface CalendarRun {
   task: ScheduledTask;
   key: string;
-  /** The task won't run here: it is disabled or blocked, or the run is before its next run. */
-  inactive: boolean;
+  /** The task is disabled, blocked or has no next run. */
+  paused: boolean;
+  /** An active task's run that is before its next run. */
+  past: boolean;
   /** Set when the task's runs in this hour are collapsed into this one entry. */
   runs?: { count: number; first: number; last: number };
 }
@@ -79,12 +81,12 @@ export function scheduledTaskWeek(
       task.enabled && task.blockedByPolicy === undefined && task.nextRunAt
         ? Date.parse(task.nextRunAt)
         : NaN;
-    const inactive = !Number.isFinite(next);
+    const paused = !Number.isFinite(next);
     if (schedule.type === "webhook") {
       otherTasks.push(task);
       continue;
     }
-    // Recurring runs are projected over the whole week; those before the next run are greyed out.
+    // Recurring runs are projected over the whole week, including those before the next run.
     const from = Math.max(Date.parse(task.createdAt), start.epochMilliseconds);
     const zoned = (ms: number) => DateTime.makeZonedUnsafe(ms, { timeZone: start.zone });
     let shown = false;
@@ -94,7 +96,7 @@ export function scheduledTaskWeek(
       // The same task can run in both instances of a repeated hour.
       const key = `${task.id}:${run.epochMilliseconds}`;
       const past = (at: number) =>
-        inactive || run.epochMilliseconds + (at - minute) * MINUTE_MS < next;
+        !paused && run.epochMilliseconds + (at - minute) * MINUTE_MS < next;
       if (extraMinutes.length >= MAX_RUNS_PER_HOUR) {
         const last = Math.max(...extraMinutes);
         const runs = {
@@ -102,24 +104,24 @@ export function scheduledTaskWeek(
           first: hour * 60 + minute,
           last: hour * 60 + last,
         };
-        slot(hour * 60)[day]!.push({ task, key, inactive: past(last), runs });
+        slot(hour * 60)[day]!.push({ task, key, paused, past: past(last), runs });
       } else {
         for (const at of [minute, ...extraMinutes]) {
-          slot(hour * 60 + at)[day]!.push({ task, key, inactive: past(at) });
+          slot(hour * 60 + at)[day]!.push({ task, key, paused, past: past(at) });
         }
       }
       shown = true;
     }
 
     if (schedule.type === "once") {
-      const at = inactive ? Date.parse(schedule.runAt) : next;
+      const at = paused ? Date.parse(schedule.runAt) : next;
       if (at >= start.epochMilliseconds && at < end) add(zoned(at));
     } else if (!hasServerZone && schedule.type !== "interval") {
       // Older servers omit their zone. Only their next wall-clock run is known.
       if (next >= start.epochMilliseconds && next < end) add(zoned(next));
     } else if (schedule.type === "interval") {
       const step = Math.max(MIN_SCHEDULED_TASK_INTERVAL_MS, schedule.everyMs);
-      const phase = inactive ? Date.parse(task.lastRunAt ?? task.createdAt) : next;
+      const phase = paused ? Date.parse(task.lastRunAt ?? task.createdAt) : next;
       let at = phase + Math.ceil((from - phase) / step) * step;
       while (at < end) {
         const run = zoned(at);

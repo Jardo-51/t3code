@@ -125,18 +125,19 @@ describe("scheduled task calendar", () => {
       {
         task: frequent,
         key: `task:${Date.parse(nextRunAt)}`,
-        inactive: false,
+        paused: false,
+        past: false,
         runs: { count: 12, first: 543, last: 598 },
       },
     ]);
     expect(week.rows.flatMap((row) => row.cells.flat())).toHaveLength(7 * 24);
-    expect(week.rows[8]?.cells[0]).toMatchObject([{ inactive: true }]);
+    expect(week.rows[8]?.cells[0]).toMatchObject([{ paused: false, past: true }]);
 
     const cron = { ...frequent, schedule: { type: "cron", expression: "*/5 * * * *" } } as const;
     const cronWeek = scheduledTaskWeek([{ ...cron, nextRunAt: "2026-12-14T09:05:00Z" }], start);
     expect(cronWeek.rows.map((row) => row.minuteOfDay % 60)).toEqual(Array(24).fill(0));
     expect(cronWeek.rows[9]?.cells[0]).toMatchObject([
-      { inactive: false, runs: { count: 12, first: 540, last: 595 } },
+      { paused: false, past: false, runs: { count: 12, first: 540, last: 595 } },
     ]);
   });
 
@@ -155,13 +156,13 @@ describe("scheduled task calendar", () => {
     expect(scheduledTaskWeek(tasks, weekOf(now, "America/Santiago", 0)).otherTasks).toEqual(tasks);
     const week = scheduledTaskWeek(tasks, weekOf(now, "America/Santiago", 0, 1));
     expect(week.rows.find((row) => row.minuteOfDay === 30)?.cells[0]).toMatchObject([
-      { task: once, inactive: false },
-      { task: paused, inactive: true },
+      { task: once, paused: false, past: false },
+      { task: paused, paused: true, past: false },
     ]);
     expect(week.otherTasks).toEqual([webhook]);
   });
 
-  it("greys out a recurring task's runs before its next run, and all runs of a disabled one", () => {
+  it("marks a recurring task's runs before its next run as past, and all runs of a disabled one as paused", () => {
     const now = "2026-12-16T05:00:00Z";
     const daily = {
       ...task,
@@ -172,21 +173,21 @@ describe("scheduled task calendar", () => {
     const disabled = { ...daily, id: ScheduledTaskId.make("disabled"), enabled: false };
     const week = scheduledTaskWeek([daily, disabled], weekOf(now, "UTC", 1));
     const runs = week.rows.find((row) => row.minuteOfDay === 9 * 60)?.cells;
-    expect(runs?.map((cell) => cell.map((run) => run.inactive))).toEqual([
-      [true, true],
-      [true, true],
-      [false, true],
-      [false, true],
-      [false, true],
-      [false, true],
-      [false, true],
+    expect(runs?.map((cell) => cell.map((run) => (run.paused ? "paused" : run.past)))).toEqual([
+      [true, "paused"],
+      [true, "paused"],
+      [false, "paused"],
+      [false, "paused"],
+      [false, "paused"],
+      [false, "paused"],
+      [false, "paused"],
     ]);
     expect(week.otherTasks).toEqual([]);
 
     const previous = scheduledTaskWeek([daily], weekOf(now, "UTC", 1, -1));
     const before = previous.rows.find((row) => row.minuteOfDay === 9 * 60)?.cells;
     expect(before?.map((cell) => cell.length)).toEqual([1, 1, 1, 1, 1, 1, 1]);
-    expect(before?.flat().every((run) => run.inactive)).toBe(true);
+    expect(before?.flat().every((run) => run.past && !run.paused)).toBe(true);
     expect(scheduledTaskWeek([daily], weekOf(now, "UTC", 1, -3)).otherTasks).toEqual([daily]);
   });
 });
