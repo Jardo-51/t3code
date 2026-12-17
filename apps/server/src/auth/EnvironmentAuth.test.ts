@@ -483,6 +483,8 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodePlatformCrypto.layer))(
         yield* TestClock.adjust("468 hours");
         const refreshed = yield* refresh(local, "::ffff:127.0.0.1");
         expect(refreshed?.expiresAt.epochMilliseconds).toBe(issuedAt + 50 * day);
+        // A second request still holding the old cookie finds the row already moved.
+        expect(yield* refresh(local, "127.0.0.1")).toBeUndefined();
         expect(yield* refresh(remote, "100.101.102.103")).toBeUndefined();
         // A local proxy such as Tailscale Serve names the device it forwards for.
         expect(yield* refresh(proxied, "127.0.0.1", "100.101.102.103")).toBeUndefined();
