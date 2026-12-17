@@ -801,6 +801,16 @@ function firstHeaderValue(value: string | undefined): string | undefined {
   return first && first.length > 0 ? first : undefined;
 }
 
+function isLoopbackHostHeader(host: string | undefined): boolean {
+  const first = firstHeaderValue(host);
+  if (first === undefined) return false;
+  try {
+    return isLocalLoopbackHost(new URL(`http://${first}`).hostname);
+  } catch {
+    return false;
+  }
+}
+
 // Missing Origin allows same-origin reads and non-browser clients; otherwise require
 // same-origin Sec-Fetch-Site, this server's host (including X-Forwarded-Host), or a trusted app origin.
 function isBrowserOriginAllowed(
@@ -962,7 +972,8 @@ export const make = Effect.gen(function* () {
     );
 
   // Only a browser on this machine keeps its cookie alive: whoever can copy that cookie already
-  // runs as this user, while one copied off another device should still lapse.
+  // runs as this user, while one copied off another device should still lapse. A proxy that sends
+  // no X-Forwarded-For looks like a loopback peer, so the Host must name loopback too.
   const refreshLocalBrowserSession: EnvironmentAuth["Service"]["refreshLocalBrowserSession"] =
     Effect.fn("EnvironmentAuth.refreshLocalBrowserSession")(function* (request) {
       const credential = selectRequestCredential(
@@ -976,7 +987,8 @@ export const make = Effect.gen(function* () {
         !isBrowserCookieCredential(credential.source) ||
         !isBrowserOriginAllowed(request, trustedBrowserOrigins) ||
         ipAddress === undefined ||
-        !isLocalLoopbackHost(ipAddress)
+        !isLocalLoopbackHost(ipAddress) ||
+        !isLoopbackHostHeader(request.headers.host)
       ) {
         return Option.none();
       }

@@ -443,18 +443,28 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodePlatformCrypto.layer))(
           return (yield* serverAuth.createBrowserSession(pairing.credential, requestMetadata))
             .sessionToken;
         });
-        const request = (token: string, remoteAddress: string, forwardedFor?: string) =>
+        const request = (
+          token: string,
+          remoteAddress: string,
+          forwardedFor?: string,
+          host = "localhost:13773",
+        ) =>
           ({
             source: { remoteAddress },
             cookies: { [sessions.cookieName]: token },
             headers: {
-              host: "localhost:13773",
+              host,
               ...(forwardedFor ? { "x-forwarded-for": forwardedFor } : {}),
             },
           }) as never;
-        const refresh = (token: string, remoteAddress: string, forwardedFor?: string) =>
+        const refresh = (
+          token: string,
+          remoteAddress: string,
+          forwardedFor?: string,
+          host?: string,
+        ) =>
           serverAuth
-            .refreshLocalBrowserSession(request(token, remoteAddress, forwardedFor))
+            .refreshLocalBrowserSession(request(token, remoteAddress, forwardedFor, host))
             .pipe(Effect.map(Option.getOrUndefined));
         const authenticated = (token: string) =>
           serverAuth
@@ -476,6 +486,10 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodePlatformCrypto.layer))(
         expect(yield* refresh(remote, "100.101.102.103")).toBeUndefined();
         // A local proxy such as Tailscale Serve names the device it forwards for.
         expect(yield* refresh(proxied, "127.0.0.1", "100.101.102.103")).toBeUndefined();
+        // A local proxy that sends no X-Forwarded-For still keeps the name it was reached by.
+        expect(
+          yield* refresh(proxied, "127.0.0.1", undefined, "mybox.tailnet.ts.net"),
+        ).toBeUndefined();
         expect(yield* serverAuth.revokeSession((yield* sessions.verify(revoked)).sessionId)).toBe(
           true,
         );
