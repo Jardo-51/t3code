@@ -3,6 +3,7 @@ import { managedCapabilityDenial } from "@t3tools/client-runtime/contract-labels
 import { useAtomValue } from "@effect/atom-react";
 import { connectionStatusTitle } from "@t3tools/client-runtime/connection";
 import { AsyncResult } from "effect/reactivity";
+import * as Schema from "effect/Schema";
 import {
   ChevronDownIcon,
   Clock3Icon,
@@ -63,6 +64,7 @@ import { requestConfirmDialog } from "../../confirmDialog";
 import { webhookAddress } from "@t3tools/client-runtime/webhook-address";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
+import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { useNowMinute } from "../../hooks/useNowMinute";
 import {
   useEnvironment,
@@ -159,6 +161,9 @@ import {
   SETTINGS_PICKER_TRIGGER_CLASSNAME,
 } from "./settingsLayout";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+
+const TASK_VIEW_STORAGE_KEY = "t3code:scheduled-tasks:view";
+const TaskViewSchema = Schema.Literals(["list", "calendar"]);
 
 const WEEKDAY_ORDER = [1, 2, 3, 4, 5, 6, 0] as const;
 const WEEKDAY_SHORT = [
@@ -458,7 +463,7 @@ export function ScheduledTasksSettings(target: {
   const setting = useSearchableSetting();
   const gt = useGT();
   const { scope, environments, connectedEnvironments, environment } = useSettingsScope();
-  const [view, setView] = useState<"list" | "calendar">("list");
+  const [view, setView] = useLocalStorage(TASK_VIEW_STORAGE_KEY, "list", TaskViewSchema);
   const [editor, setEditor] = useState<{
     environmentId: EnvironmentId;
     task: ScheduledTask | null;
