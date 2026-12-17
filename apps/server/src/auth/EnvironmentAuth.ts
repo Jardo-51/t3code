@@ -511,10 +511,7 @@ export class EnvironmentAuth extends Context.Service<
     /** A fresh cookie token for a browser on this machine whose session has aged a step. */
     readonly refreshLocalBrowserSession: (
       request: HttpServerRequest.HttpServerRequest,
-    ) => Effect.Effect<
-      Option.Option<{ readonly token: string; readonly expiresAt: DateTime.Utc }>,
-      ServerAuthInternalError
-    >;
+    ) => Effect.Effect<Option.Option<{ readonly token: string; readonly expiresAt: DateTime.Utc }>>;
     readonly createBrowserSession: (
       credential: string,
       requestMetadata: AuthClientMetadata,
@@ -987,7 +984,12 @@ export const make = Effect.gen(function* () {
         .refreshBrowserSession(credential.token, BROWSER_SESSION_REFRESH_STEP)
         .pipe(
           Effect.catchIf(SessionStore.isSessionCredentialInvalidError, () => Effect.succeedNone),
-          Effect.mapError((cause) => new ServerAuthSessionCredentialValidationError({ cause })),
+          // The session already checked out; a failed refresh retries on the next load.
+          Effect.catch((cause) =>
+            Effect.logWarning("Could not refresh the local browser session.", { cause }).pipe(
+              Effect.as(Option.none()),
+            ),
+          ),
         );
     });
 
