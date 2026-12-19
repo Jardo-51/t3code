@@ -1,6 +1,6 @@
 ---
 name: update-fork-to-upstream
-description: Update this fork to a specific upstream (pingdotgg/t3code) release, following docs/jardo/forking-strategy.md. Takes the upstream tag as its argument (e.g. v0.1.12). Releases the current fork version (dates its CHANGELOG entry, tags custom/main), fast-forwards main to the upstream tag and pushes it, merges main into custom/main resolving conflicts, verifies the fork's code (build, typecheck, fork tests, lint, translations), opens a new Unreleased CHANGELOG entry, pushes custom/main, and disables new upstream workflows that cannot run or are not useful on the fork. Use when the user asks to update / sync / bump the fork to an upstream version or tag.
+description: Update this fork to a specific upstream (pingdotgg/t3code) release, following docs/jardo/forking-strategy.md. Takes the upstream tag as its argument (e.g. v0.1.12). Releases the current fork version (dates its CHANGELOG entry, tags custom/main), fast-forwards main to the upstream tag and pushes it, merges main into custom/main resolving conflicts, verifies the fork's code (build, fork tests, format, lint and types, translations), opens a new Unreleased CHANGELOG entry, pushes custom/main, and disables new upstream workflows that cannot run or are not useful on the fork. Use when the user asks to update / sync / bump the fork to an upstream version or tag.
 ---
 
 # Update the fork to an upstream release
@@ -146,28 +146,19 @@ check until it passes. Do not run repo-wide checks.
    `vp i -- --config.confirmModulesPurge=false`. After an install that changed dependencies, clear
    `apps/web/node_modules/.vite/deps`.
 2. **Build** the web app: `cd apps/web && vp build`.
-3. **Typecheck** every package that contains fork code (the server package is named `t3`):
-
-   ```bash
-   for dir in $(git diff --name-only main custom/main -- apps packages | cut -d/ -f1-2 | sort -u); do
-     node -p "require('./$dir/package.json').name"
-   done
-   vp run --filter <name> [--filter <name> ...] --concurrency-limit 1 typecheck
-   ```
-
-4. **Test** the fork's own tests: the `*.test.ts(x)` files in the fork file list, run with
+3. **Test** the fork's own tests: the `*.test.ts(x)` files in the fork file list, run with
    `vp test run <files>` from their package. Browser tests (`*.browser.test.*`) need Playwright; run
    them where it is available, otherwise list them as not run in the report. A fork test that fails
    because upstream changed the behaviour it relied on gets its expectation updated, not the code
    reverted.
-5. **Lint and format** the fork's `.ts`/`.tsx` files: `vpr check <files>`, which checks format, lint
-   and type errors in one pass. Plain `vp lint` and `vp check` fail with an unknown `effecttsgo`
-   plugin, because only this script loads the Effect build of Oxlint. This catches new upstream lint
-   rules that fork code now breaks.
-6. **Translations**: run `vp run i18n:check`. If it fails, or step 4 took upstream's catalogs:
+4. **Check** the fork's `.ts`/`.tsx` files: `vpr check <files>`, which checks format, lint and type
+   errors in one pass. Plain `vp lint` and `vp check` fail with an unknown `effecttsgo` plugin,
+   because only this script loads the Effect build of Oxlint. This catches fork code that no longer
+   type-checks against upstream's APIs, and new upstream lint rules that fork code now breaks.
+5. **Translations**: run `vp run i18n:check`. If it fails, or the merge took upstream's catalogs:
    1. Run `vp run i18n:generate` in `apps/web` and `apps/mobile` (and `apps/desktop` if the fork
       list includes its translations). New keys get English values in every locale.
-   2. Restore the fork's translations from the pre-merge SHA noted in step 4. This script copies
+   2. Restore the fork's translations from the pre-merge SHA noted before the merge. This script copies
       every fork-only key's value back and lists keys that are new since then:
 
       ```bash
