@@ -11,7 +11,7 @@ import {
 import { Button } from "./ui/button";
 import { CalendarIcon, Settings2Icon } from "lucide-react";
 import { Calendar } from "./ui/calendar";
-import { weekStartsOn } from "../timestampFormat";
+import { useWeekStartsOn } from "../hooks/useWeekStartsOn";
 import { useNowMinute } from "../hooks/useNowMinute";
 import { useFormattingLocale } from "../i18n/I18nProvider";
 import { Popover, PopoverTrigger, PopoverPopup } from "./ui/popover";
@@ -66,6 +66,7 @@ export function CustomSnoozeDialogHost() {
 
 function CustomSnoozeDialog() {
   const gt = useGT();
+  const weekStartsOn = useWeekStartsOn();
   const locale = useFormattingLocale();
   const id = useId();
   const navigate = useNavigate();
@@ -163,7 +164,7 @@ function CustomSnoozeDialog() {
                             required
                             selected={date}
                             defaultMonth={date}
-                            {...(weekStartsOn === undefined ? {} : { weekStartsOn })}
+                            weekStartsOn={weekStartsOn}
                             disabled={{ before: today }}
                             onSelect={(selected) => {
                               setDate(selected);

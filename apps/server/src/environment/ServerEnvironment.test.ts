@@ -21,6 +21,14 @@ import {
 import * as ServerConfig from "../config.ts";
 import * as ServerEnvironment from "./ServerEnvironment.ts";
 
+it("uses the time locale before the interface language for the host week start", () => {
+  const env = { LANG: "en_US.UTF-8", LC_TIME: "fr_FR.UTF-8" };
+  expect(ServerEnvironment.resolveHostWeekStartsOn(env)).toBe(1);
+  expect(ServerEnvironment.resolveHostWeekStartsOn({ ...env, LC_ALL: "en_US.UTF-8" })).toBe(0);
+  expect(ServerEnvironment.resolveHostWeekStartsOn({ ...env, LC_ALL: "C.UTF-8" })).toBeUndefined();
+  expect(ServerEnvironment.resolveHostWeekStartsOn({ LC_TIME: "!" })).toBeUndefined();
+});
+
 const layerServerEnvironment = (baseDir: string) =>
   ServerEnvironment.layer.pipe(
     Layer.provide(ServerSecretStore.layer),

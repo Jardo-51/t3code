@@ -3,6 +3,7 @@ import { managedCapabilityDenial } from "@t3tools/client-runtime/contract-labels
 import { useAtomValue } from "@effect/atom-react";
 import { connectionStatusTitle } from "@t3tools/client-runtime/connection";
 import { AsyncResult } from "effect/reactivity";
+import * as Schema from "effect/Schema";
 import {
   ChevronDownIcon,
   Clock3Icon,
@@ -15,7 +16,7 @@ import {
   PlusIcon,
   Trash2Icon,
 } from "lucide-react";
-import { type ReactNode, useRef, useState } from "react";
+import { Fragment, type ReactNode, useRef, useState } from "react";
 import type {
   EnvironmentId,
   OrchestrationV2ThreadLaunchWorkspaceStrategy,
@@ -63,6 +64,7 @@ import { requestConfirmDialog } from "../../confirmDialog";
 import { webhookAddress } from "@t3tools/client-runtime/webhook-address";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
+import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { useNowMinute } from "../../hooks/useNowMinute";
 import {
   useEnvironment,
@@ -93,6 +95,7 @@ import { ManagedNotice } from "../ManagedPolicy";
 import { readEnvironmentScope } from "~/state/session";
 import { useSettingsScope } from "./SettingsScopeContext";
 import { EnvironmentRow, useEnvironmentTransportLabel } from "./EnvironmentRow";
+import { ScheduledTaskCalendar } from "./ScheduledTaskCalendar";
 import { SettingsGroup } from "./SettingsGroup";
 import { settingsScopeEnvironmentLabel, settingsScopeEnvironmentLabels } from "./settingsScopeAxis";
 import {
@@ -158,6 +161,9 @@ import {
   SETTINGS_PICKER_TRIGGER_CLASSNAME,
 } from "./settingsLayout";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+
+const TASK_VIEW_STORAGE_KEY = "t3code:scheduled-tasks:view";
+const TaskViewSchema = Schema.Literals(["list", "calendar"]);
 
 const WEEKDAY_ORDER = [1, 2, 3, 4, 5, 6, 0] as const;
 const WEEKDAY_SHORT = [
@@ -457,6 +463,7 @@ export function ScheduledTasksSettings(target: {
   const setting = useSearchableSetting();
   const gt = useGT();
   const { scope, environments, connectedEnvironments, environment } = useSettingsScope();
+  const [view, setView] = useLocalStorage(TASK_VIEW_STORAGE_KEY, "list", TaskViewSchema);
   const [editor, setEditor] = useState<{
     environmentId: EnvironmentId;
     task: ScheduledTask | null;
@@ -517,23 +524,40 @@ export function ScheduledTasksSettings(target: {
       (entry) => entry.environmentId === defaultEnvironment?.environmentId,
     ) ?? permittedEnvironments[0];
   return (
-    <SettingsPageContainer>
+    <SettingsPageContainer width={view === "calendar" ? "expanded" : "readable"}>
       <SettingsSection
         {...setting("scheduled-tasks")}
         variant="plain"
         headerAction={
-          <Button
-            size="xs"
-            variant="ghost-muted"
-            disabled={!creationEnvironment}
-            onClick={() =>
-              creationEnvironment &&
-              setEditor({ environmentId: creationEnvironment.environmentId, task: null })
-            }
-          >
-            <PlusIcon className="size-3" />
-            <T>New task</T>
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <ToggleGroup
+              aria-label={gt`Task view`}
+              variant="segmented"
+              value={[view]}
+              onValueChange={([next]) => {
+                if (next === "list" || next === "calendar") setView(next);
+              }}
+            >
+              <Toggle value="list">
+                <T>List</T>
+              </Toggle>
+              <Toggle value="calendar">
+                <T>Calendar</T>
+              </Toggle>
+            </ToggleGroup>
+            <Button
+              size="xs"
+              variant="ghost-muted"
+              disabled={!creationEnvironment}
+              onClick={() =>
+                creationEnvironment &&
+                setEditor({ environmentId: creationEnvironment.environmentId, task: null })
+              }
+            >
+              <PlusIcon className="size-3" />
+              <T>New task</T>
+            </Button>
+          </div>
         }
       >
         {scope.kind === "unavailable" ? (
@@ -558,6 +582,7 @@ export function ScheduledTasksSettings(target: {
           <ScheduledTaskEnvironmentList
             environmentId={linkedEnvironmentId}
             taskId={target.taskId}
+            calendar={view === "calendar"}
             onEdit={openForEdit}
           />
         ) : (
@@ -567,6 +592,7 @@ export function ScheduledTasksSettings(target: {
                 key={entry.environmentId}
                 environment={entry}
                 taskId={linkedEnvironmentId === entry.environmentId ? target.taskId : undefined}
+                calendar={view === "calendar"}
                 onEdit={openForEdit}
               />
             ))}
@@ -595,12 +621,14 @@ const scheduledTasksListAtom = environmentAtomList("web-scheduled-tasks-list", (
 );
 
 function ScheduledTaskEnvironmentList({
+  calendar,
   environmentId,
   taskId,
   onEdit,
 }: {
   readonly environmentId: EnvironmentId | undefined;
   readonly taskId: ScheduledTaskId | undefined;
+  readonly calendar: boolean;
   readonly onEdit: (environmentId: EnvironmentId, task: ScheduledTask) => void;
 }) {
   const messages = useMessages();
@@ -676,15 +704,15 @@ function ScheduledTaskEnvironmentList({
                 {connectionStatusTitle(environment.connection, messages)}
               </span>
             </EnvironmentRow>
-            {tasks?.map((task) => (
-              <ScheduledTaskRow
-                key={task.id}
+            {tasks && (
+              <ScheduledTaskRows
+                calendar={calendar}
+                tasks={tasks}
                 environmentId={environment.environmentId}
-                task={task}
                 timeZone={timeZone}
-                onEdit={() => onEdit(environment.environmentId, task)}
+                onEdit={onEdit}
               />
-            ))}
+            )}
           </div>
         );
       })}
@@ -745,12 +773,14 @@ function ScheduledTaskEnvironmentSubtitle({
 }
 
 function ScheduledTaskEnvironmentSection({
+  calendar,
   environment,
   taskId,
   onEdit,
 }: {
   readonly environment: EnvironmentPresentation;
   readonly taskId?: ScheduledTaskId | undefined;
+  readonly calendar: boolean;
   readonly onEdit: (environmentId: EnvironmentId, task: ScheduledTask) => void;
 }) {
   const gt = useGT();
@@ -805,19 +835,50 @@ function ScheduledTaskEnvironmentSection({
               description={gt`No tasks match this environment and project selection.`}
             />
           ) : (
-            tasks.map((task) => (
-              <ScheduledTaskRow
-                key={task.id}
-                environmentId={environment.environmentId}
-                task={task}
-                timeZone={tasksQuery.data?.timeZone}
-                onEdit={() => onEdit(environment.environmentId, task)}
-              />
-            ))
+            <ScheduledTaskRows
+              calendar={calendar}
+              tasks={tasks}
+              environmentId={environment.environmentId}
+              timeZone={tasksQuery.data?.timeZone}
+              onEdit={onEdit}
+            />
           )}
         </>
       )}
     </SettingsSection>
+  );
+}
+
+function ScheduledTaskRows({
+  calendar,
+  tasks,
+  environmentId,
+  timeZone,
+  onEdit,
+}: {
+  readonly calendar: boolean;
+  readonly tasks: readonly ScheduledTask[];
+  readonly environmentId: EnvironmentId;
+  readonly timeZone: string | undefined;
+  readonly onEdit: (environmentId: EnvironmentId, task: ScheduledTask) => void;
+}) {
+  const renderTask = (task: ScheduledTask, closeDialog?: () => void) => (
+    <ScheduledTaskRow
+      key={task.id}
+      environmentId={environmentId}
+      task={task}
+      timeZone={timeZone}
+      inlineActions={closeDialog !== undefined}
+      onEdit={() => {
+        closeDialog?.();
+        onEdit(environmentId, task);
+      }}
+    />
+  );
+  return calendar ? (
+    <ScheduledTaskCalendar tasks={tasks} timeZone={timeZone} renderTask={renderTask} />
+  ) : (
+    tasks.map((task) => renderTask(task))
   );
 }
 
@@ -856,11 +917,13 @@ function ScheduledTaskRow({
   environmentId,
   task,
   timeZone,
+  inlineActions,
   onEdit,
 }: {
   readonly environmentId: EnvironmentId;
   readonly task: ScheduledTask;
   readonly timeZone: string | undefined;
+  readonly inlineActions: boolean;
   readonly onEdit: () => void;
 }) {
   const messages = useMessages();
@@ -909,6 +972,24 @@ function ScheduledTaskRow({
       );
     }
   };
+  const disabled = busy || !canOperate;
+  const actions = [
+    { id: "edit", icon: PencilIcon, label: <T>Edit</T>, onClick: onEdit },
+    isWebhook
+      ? {
+          id: "deliveries",
+          icon: InboxIcon,
+          label: <T>Deliveries</T>,
+          onClick: () => setDeliveriesOpen(true),
+        }
+      : { id: "run", icon: PlayIcon, label: <T>Run now</T>, onClick: () => void act("run") },
+    {
+      id: "delete",
+      icon: Trash2Icon,
+      label: <T context="verb, delete the scheduled task">Delete</T>,
+      onClick: () => void act("delete"),
+    },
+  ];
   return (
     <SettingsRow
       title={task.title}
@@ -951,49 +1032,53 @@ function ScheduledTaskRow({
         </div>
       }
       control={
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Switch
             checked={task.enabled}
-            disabled={busy || !canOperate}
+            disabled={disabled}
             aria-label={gt`Enable ${{ title: task.title }}`}
             onCheckedChange={() => void act("toggle")}
           />
-          <Menu>
-            <MenuTrigger
-              render={
-                <Button
-                  size="icon-sm"
-                  variant="ghost"
-                  disabled={busy || !canOperate}
-                  aria-label={gt`Actions for ${{ title: task.title }}`}
-                />
-              }
-            >
-              <MoreHorizontalIcon className="size-4" />
-            </MenuTrigger>
-            <MenuPopup align="end">
-              <MenuItem onClick={onEdit}>
-                <PencilIcon />
-                <T>Edit</T>
-              </MenuItem>
-              {isWebhook ? (
-                <MenuItem onClick={() => setDeliveriesOpen(true)}>
-                  <InboxIcon />
-                  <T>Deliveries</T>
-                </MenuItem>
-              ) : (
-                <MenuItem onClick={() => void act("run")}>
-                  <PlayIcon />
-                  <T>Run now</T>
-                </MenuItem>
-              )}
-              <MenuSeparator />
-              <MenuItem onClick={() => void act("delete")}>
-                <Trash2Icon />
-                <T context="verb, delete the scheduled task">Delete</T>
-              </MenuItem>
-            </MenuPopup>
-          </Menu>
+          {inlineActions ? (
+            actions.map(({ id, icon: Icon, label, onClick }) => (
+              <Button
+                key={id}
+                size="sm"
+                variant={id === "delete" ? "ghost-destructive" : "outline"}
+                disabled={disabled}
+                onClick={onClick}
+              >
+                <Icon className="hidden @min-[21rem]/settings-row:block" />
+                {label}
+              </Button>
+            ))
+          ) : (
+            <Menu>
+              <MenuTrigger
+                render={
+                  <Button
+                    size="icon-sm"
+                    variant="ghost"
+                    disabled={disabled}
+                    aria-label={gt`Actions for ${{ title: task.title }}`}
+                  />
+                }
+              >
+                <MoreHorizontalIcon className="size-4" />
+              </MenuTrigger>
+              <MenuPopup align="end">
+                {actions.map(({ id, icon: Icon, label, onClick }) => (
+                  <Fragment key={id}>
+                    {id === "delete" ? <MenuSeparator /> : null}
+                    <MenuItem onClick={onClick}>
+                      <Icon />
+                      {label}
+                    </MenuItem>
+                  </Fragment>
+                ))}
+              </MenuPopup>
+            </Menu>
+          )}
           {deliveriesOpen ? (
             <WebhookDeliveriesDialog
               environmentId={environmentId}

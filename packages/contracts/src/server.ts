@@ -890,6 +890,8 @@ export const ServerConfig = Schema.Struct({
   cwd: TrimmedNonEmptyString,
   /** The machine's own name, which file URIs from its shells may carry. Older servers omit it. */
   hostname: Schema.optionalKey(Schema.String),
+  /** First weekday of the host's time locale, for local web clients. Sunday is 0. */
+  hostWeekStartsOn: Schema.optionalKey(Schema.Literals([0, 1, 2, 3, 4, 5, 6])),
   keybindingsConfigPath: TrimmedNonEmptyString,
   keybindings: ResolvedKeybindingsConfig,
   issues: ServerConfigIssues,

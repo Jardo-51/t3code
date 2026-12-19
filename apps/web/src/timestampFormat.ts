@@ -52,25 +52,44 @@ type LocaleWithWeekInfo = Intl.Locale & {
   getWeekInfo?: () => { readonly firstDay: number };
 };
 
-/**
- * First weekday of a locale as a `Date#getDay` index (0 is Sunday), or
- * `undefined` when the runtime has no week data, so callers keep their own
- * default.
- */
-function resolveWeekStartsOn(locale: string | undefined): WeekdayIndex | undefined {
-  try {
-    const resolved: LocaleWithWeekInfo = new Intl.Locale(
-      locale ?? Intl.DateTimeFormat().resolvedOptions().locale,
-    );
-    // Week info counts Monday as 1 and Sunday as 7.
-    const firstDay = resolved.getWeekInfo?.().firstDay ?? resolved.weekInfo?.firstDay;
-    return firstDay === undefined ? undefined : WEEKDAY_INDEXES[firstDay % 7];
-  } catch {
-    return undefined;
+// Unicode CLDR supplementalData.xml, weekData/firstDay. Unlisted regions start on Monday.
+const SUNDAY_FIRST = new Set(
+  "AG AS BD BR BS BT BW BZ CA CO DM DO ET GT GU HK HN ID IL IN IS JM JP KE KH KR LA MH MM MO MT MX MZ NI NP PA PE PH PK PR PT PY SA SG SV TH TT TW UM US VE VI WS YE ZA ZW".split(
+    " ",
+  ),
+);
+const SATURDAY_FIRST = new Set("AF BH DJ DZ EG IQ IR JO KW LY OM QA SD SY".split(" "));
+
+export function resolveWeekStartsOn(locale: LocaleWithWeekInfo): WeekdayIndex {
+  // Week info counts Monday as 1 and Sunday as 7. Date#getDay counts Sunday as 0.
+  const firstDay = locale.getWeekInfo?.().firstDay ?? locale.weekInfo?.firstDay;
+  if (firstDay !== undefined) return WEEKDAY_INDEXES[firstDay % 7]!;
+
+  const override = /-fw-([a-z]{3})(?:-|$)/.exec(locale.toString())?.[1];
+  if (override) {
+    const index = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(override);
+    if (index >= 0) return WEEKDAY_INDEXES[index]!;
   }
+  if (locale.calendar === "iso8601") return 1;
+  const region = locale.region ?? locale.maximize().region ?? "";
+  if (SUNDAY_FIRST.has(region)) return 0;
+  if (SATURDAY_FIRST.has(region)) return 6;
+  return region === "MV" ? 5 : 1;
 }
 
-export const weekStartsOn = resolveWeekStartsOn(timestampLocale);
+// DateTimeFormat drops the Unicode first-weekday override from its resolved locale.
+const browserLocale = typeof navigator === "undefined" ? undefined : navigator.language;
+const weekLocale =
+  timestampLocale ??
+  (browserLocale?.includes("-fw-")
+    ? browserLocale
+    : Intl.DateTimeFormat().resolvedOptions().locale);
+const localeWeekStart = resolveWeekStartsOn(new Intl.Locale(weekLocale));
+
+export function systemWeekStartsOn(localHostWeekStart?: WeekdayIndex): WeekdayIndex {
+  if (timestampLocale || weekLocale.includes("-fw-")) return localeWeekStart;
+  return localHostWeekStart ?? localeWeekStart;
+}
 
 // A formatter keeps the default zone it was built in, so default-zone formatters run in UTC
 // on the wall-clock time, which Date reads from the current zone.
