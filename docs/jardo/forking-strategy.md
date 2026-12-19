@@ -340,6 +340,12 @@ Left out on purpose:
   `Require transfer measurements` in `check`): `thread-transfer-report.yml` reads only runs of the
   workflow named `CI`. The transfer-budget test itself still runs in the server shards.
 
+Every other upstream workflow is disabled in the repository's Actions settings: they need upstream's
+runners, secrets, or community moderation, and GitHub's default policy for public repositories stops
+`pull_request_target` workflows from starting. Only `jardo-ci.yml` and `agent-context-budget.yml` stay
+enabled. GitHub enables workflow files a sync adds for the first time, so check `gh workflow list`
+after a sync and disable the ones that cannot run or are not useful on the fork.
+
 ## Separate T3 home
 
 The fork's default T3 home is `~/.t3-jardo` instead of upstream's `~/.t3`, so an upstream install and
