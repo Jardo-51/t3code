@@ -871,7 +871,13 @@ export const make = Effect.gen(function* () {
     );
     sources.push({ provider: "grok", format: grokUsageFormat, directories: grokDirectories });
     for (const { provider, format, directories } of sources) {
-      for (const { dir: directory, transcriptDirs, fileName, refreshing, instanceId } of directories) {
+      for (const {
+        dir: directory,
+        transcriptDirs,
+        fileName,
+        refreshing,
+        instanceId,
+      } of directories) {
         if (refreshing) {
           const key = `${provider}\0${directory}`;
           if (addToSeen(key, instanceId)) continue;
