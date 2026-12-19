@@ -54,23 +54,16 @@ it.effect("a cron task waits for its next slot in local time, then runs", () =>
     const mondayAtNine = DateTime.setParts(DateTime.add(saturdayNoon, { days: 2 }), { hour: 9 });
     yield* TestClock.setTime(DateTime.toEpochMillis(saturdayNoon));
     const launched = yield* Deferred.make<string>();
-    const layerDependencies = Layer.mergeAll(
-      NodeCrypto.layer,
-      Scheduler.layer,
-      ManagedPolicy.layerTest(),
-      Layer.mock(ThreadLaunchService.ThreadLaunchService)({
-        launch: (input) =>
-          Deferred.succeed(launched, input.title).pipe(
-            Effect.as({ threadId: "thread-cron", resumed: false } as never),
+    const layer = makeScheduledTaskServiceLayer({
+      decorateLaunch: (real) => ({
+        ...real,
+        launch: (request) =>
+          Deferred.succeed(launched, request.title).pipe(
+            Effect.as(makeStubLaunchResult(ThreadId.make("thread:cron"), request)),
           ),
+        isNonGitProject: () => Effect.succeed(false),
       }),
-      Layer.mock(ManagedProjectFolders.ManagedProjectFolders)({
-        namedProjectsRoot: "/projects",
-        isScratchProject: () => Effect.succeed(false),
-      }),
-      Layer.mock(ThreadManagementService.ThreadManagementService)({}),
-      Layer.mock(SecretRequests.SecretRequests)({}),
-    );
+    });
     yield* Effect.gen(function* () {
       const service = yield* ScheduledTaskService.ScheduledTaskService;
       const created = yield* service.upsert(
@@ -92,8 +85,8 @@ it.effect("a cron task waits for its next slot in local time, then runs", () =>
       yield* TestClock.setTime(DateTime.toEpochMillis(mondayAtNine) - 1_000);
       yield* TestClock.adjust("10 seconds");
       expect(yield* Deferred.await(launched)).toBe("Business hours review");
-    }).pipe(Effect.provide(ScheduledTaskService.layer.pipe(Layer.provide(layerDependencies))));
-  }).pipe(Effect.provide(SqlitePersistence.layerMemory)),
+    }).pipe(Effect.provide(layer));
+  }),
 );
 
 it.effect("keeps one queued occurrence of a recurring task while its bound thread is busy", () =>
