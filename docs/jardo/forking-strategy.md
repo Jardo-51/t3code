@@ -317,6 +317,14 @@ touched adopted code: build, run the tests, and grep for identifiers the PR intr
   Every branch now starts from the same base, so nothing forces this on you; untangling a mixed
   branch at promotion time is far more expensive than keeping it clean while writing it.
 
+## CI
+
+Upstream's [`ci.yml`](../../.github/workflows/ci.yml) is disabled on the fork: it runs on Blacksmith
+runners and upstream's task cache, which the fork does not have. The fork's checks run in
+[`jardo-ci.yml`](../../.github/workflows/jardo-ci.yml) on GitHub-hosted runners, for pull requests
+into `custom/main` and pushes to it. It is a separate file so syncs never conflict with it, so it does
+not follow upstream on its own: when a sync changes the commands `ci.yml` runs, mirror them there.
+
 ## Separate T3 home
 
 The fork's default T3 home is `~/.t3-jardo` instead of upstream's `~/.t3`, so an upstream install and
