@@ -144,7 +144,10 @@ check until it passes. Do not run repo-wide checks.
    user's approval for that install. If pnpm aborts with
    `ERR_PNPM_ABORTED_REMOVE_MODULES_DIR_NO_TTY`, rerun it as
    `vp i -- --config.confirmModulesPurge=false`. After an install that changed dependencies, clear
-   `apps/web/node_modules/.vite/deps`.
+   `apps/web/node_modules/.vite/deps` and run `vp exec pnpm store prune`: the replaced versions stay
+   in pnpm's global store until a prune, which deletes only packages no installed project uses.
+   Running this skill is the user's approval for the prune too. Skip it while another pnpm install
+   runs on the machine, and report what it removed.
 2. **Build** the web app: `cd apps/web && vp build`.
 3. **Test** the fork's own tests: the `*.test.ts(x)` files in the fork file list, run with
    `vp test run <files>` from their package. Browser tests (`*.browser.test.*`) need Playwright; run
