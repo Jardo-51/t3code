@@ -112,7 +112,7 @@ Both flags are load-bearing — do not drop either:
 
 - `--no-merges`: a PR open for a while usually has upstream merged into it. Without this, the
   cherry-pick applies a few commits and then aborts on the first merge commit (`is a merge but no -m
-option was given`), leaving a half-applied sequencer state to clean up.
+  option was given`), leaving a half-applied sequencer state to clean up.
 - `-x`: records the original SHA in each commit message, which is what makes the adopted commits
   traceable back to the PR head later.
 

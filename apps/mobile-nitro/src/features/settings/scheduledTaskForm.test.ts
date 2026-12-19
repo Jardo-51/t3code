@@ -16,6 +16,12 @@ describe("scheduleDraftForTask", () => {
     expect(scheduleFromDraft(draft)).toEqual({ type: "interval", everyMs: 60_000 });
   });
 
+  it("round-trips cron expressions and rejects invalid ones", () => {
+    const draft = scheduleDraftForTask({ schedule: { type: "cron", expression: "0 9 * * 1" } });
+    expect(scheduleFromDraft(draft)).toEqual({ type: "cron", expression: "0 9 * * 1" });
+    expect(scheduleFromDraft({ ...draft, cronExpression: "0 9 * *" })).toBeNull();
+  });
+
   it("round-trips dedupe settings and rejects invalid windows", () => {
     const dedupe = {
       replayKey: "{{headers.delivery-id}}",
@@ -122,6 +128,7 @@ describe("describeSchedule", () => {
     expect(describe({ type: "interval", everyMs: 5_400_000 })).toBe("Every 1 hour 30 minutes");
     expect(describe({ type: "interval", everyMs: 60_000 })).toBe("Every minute");
     expect(describe({ type: "webhook", signature: null })).toBe("On webhook");
+    expect(describe({ type: "cron", expression: "0 9 * * 1" })).toBe("Cron 0 9 * * 1");
   });
 });
 

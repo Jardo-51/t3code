@@ -27,6 +27,7 @@ import {
   MAX_WEBHOOK_FILTERS,
   ProjectId,
   resolveProjectProviderInstanceEnabled,
+  scheduledTaskCronError,
   trimAsciiWhitespace,
   type EnvironmentId,
   type ScheduledTask,
@@ -75,7 +76,9 @@ import {
   type ScheduledTaskDraft,
 } from "./scheduledTaskDraft.ts";
 import {
+  CRON_EXAMPLE_VISIBLE,
   DAYS,
+  DEFAULT_CRON_EXPRESSION,
   describeSchedule,
   formatNextScheduledTaskRun,
   formatRunAtDate,
@@ -530,6 +533,9 @@ function ScheduledTaskEditor(props: {
   const webhookDenial = managedCapabilityDenial(config?.managedPolicy, "webhookTasks", m);
   const offersOnce =
     config?.environment.capabilities.oneTimeSchedules === true || task?.schedule.type === "once";
+  // Older servers reject cron schedules on save.
+  const offersCron =
+    config?.environment.capabilities.cronSchedules === true || task?.schedule.type === "cron";
   const offersThreadModes = config?.environment.capabilities.scheduledTaskThreadModes === true;
 
   const updateDraft = (update: (current: ScheduledTaskDraft) => ScheduledTaskDraft) =>
@@ -596,6 +602,25 @@ function ScheduledTaskEditor(props: {
           msg`This environment runs an older ${{ product: "T3 Code" }}. Update it to schedule a one-time task, or pick another schedule.`,
         ),
       );
+      return;
+    }
+    if (currentDraft.schedule.mode === "cron" && !offersCron) {
+      void showAlert(
+        m(msg("Cron is not available here")),
+        m(
+          msg(
+            "This environment runs an older T3 Code. Update it to schedule a cron task, or pick another schedule.",
+          ),
+        ),
+      );
+      return;
+    }
+    const saveCronError =
+      currentDraft.schedule.mode === "cron"
+        ? scheduledTaskCronError(currentDraft.schedule.cronExpression)
+        : null;
+    if (saveCronError !== null) {
+      void showAlert(m(msg("Invalid cron expression")), saveCronError);
       return;
     }
     const parsedFilters = parseWebhookFilterDrafts(currentDraft.schedule.filters, m);
@@ -694,12 +719,17 @@ function ScheduledTaskEditor(props: {
         ]
       : []),
     { value: "interval" as const, label: m(msg("Interval")) },
+    ...(offersCron || draft.schedule.mode === "cron"
+      ? [{ value: "cron" as const, label: m(msg("Cron")) }]
+      : []),
     ...(webhookDenial === undefined || draft.schedule.mode === "webhook"
       ? [{ value: "webhook" as const, label: m(msg("On webhook")) }]
       : []),
   ];
   const runAt = new Date(draft.schedule.runAt);
   const intervalValid = parseIntervalMinutes(draft.schedule.intervalMinutes) >= 1;
+  const cronError =
+    draft.schedule.mode === "cron" ? scheduledTaskCronError(draft.schedule.cronExpression) : null;
   const destinationFooter =
     draft.threadMode === "new_thread"
       ? m(msg("Each run starts a new thread."))
@@ -989,7 +1019,7 @@ function ScheduledTaskEditor(props: {
       </GroupedSection>
       <GroupedSection
         title={m(msg({ context: "noun, section heading" })`Schedule`)}
-        {...(draft.schedule.mode === "fixed_time"
+        {...(draft.schedule.mode === "fixed_time" || draft.schedule.mode === "cron"
           ? {
               footer: m(
                 msg("Time uses the environment's time zone, which may differ from your phone's."),
@@ -1122,6 +1152,23 @@ function ScheduledTaskEditor(props: {
                 )}
               </Caption>
             ) : null}
+          </>
+        ) : draft.schedule.mode === "cron" ? (
+          <>
+            <FormField
+              key="cron"
+              label={m(msg("Cron expression"))}
+              placeholder={DEFAULT_CRON_EXPRESSION}
+              defaultValue={draft.schedule.cronExpression}
+              disabled={disabled}
+              onChange={(cronExpression) => updateSchedule({ cronExpression })}
+            />
+            <Caption key="cron-help" {...(cronError === null ? {} : { tone: "danger" as const })}>
+              {cronError ??
+                m(
+                  msg`Minute, hour, day of month, month, weekday. ${{ example: CRON_EXAMPLE_VISIBLE }} runs every 30 minutes from 9:00 to 16:30 on weekdays.`,
+                )}
+            </Caption>
           </>
         ) : webhookDenial !== undefined && draft.enabled ? (
           <Caption key="webhook-denied">
