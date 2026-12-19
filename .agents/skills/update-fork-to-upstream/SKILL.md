@@ -1,6 +1,6 @@
 ---
 name: update-fork-to-upstream
-description: Update this fork to a specific upstream (pingdotgg/t3code) release, following docs/jardo/forking-strategy.md. Takes the upstream tag as its argument (e.g. v0.1.12). Releases the current fork version (dates its CHANGELOG entry, tags custom/main), fast-forwards main to the upstream tag and pushes it, merges main into custom/main resolving conflicts, verifies the fork's code (build, typecheck, fork tests, lint, translations), opens a new Unreleased CHANGELOG entry, and pushes custom/main. Use when the user asks to update / sync / bump the fork to an upstream version or tag.
+description: Update this fork to a specific upstream (pingdotgg/t3code) release, following docs/jardo/forking-strategy.md. Takes the upstream tag as its argument (e.g. v0.1.12). Releases the current fork version (dates its CHANGELOG entry, tags custom/main), fast-forwards main to the upstream tag and pushes it, merges main into custom/main resolving conflicts, verifies the fork's code (build, typecheck, fork tests, lint, translations), opens a new Unreleased CHANGELOG entry, pushes custom/main, and disables new upstream workflows that cannot run or are not useful on the fork. Use when the user asks to update / sync / bump the fork to an upstream version or tag.
 ---
 
 # Update the fork to an upstream release
@@ -243,6 +243,25 @@ git commit -m "Update changelog"
 git push origin custom/main "<tag from step 2>"
 ```
 
+## 8. Disable new upstream workflows
+
+Only `jardo-ci.yml` and `agent-context-budget.yml` are enabled on the fork (see the CI section of the
+strategy doc), but GitHub enables a workflow file the first time it is pushed. List the ones this sync
+added:
+
+```bash
+git diff --name-only --diff-filter=A <pre-merge SHA> custom/main -- .github/workflows
+gh workflow list --all --repo Jardo-51/t3code
+```
+
+Read each new file and disable it with `gh workflow disable <file> --repo Jardo-51/t3code` if it
+cannot run or is not useful on the fork: it needs Blacksmith runners or upstream's secrets, only runs
+on `pingdotgg/t3code`, uses `pull_request_target`, is only triggered by workflows that are disabled,
+or does upstream's release or community work. If one is useful, keep it enabled and say why in the
+report. Workflows that already existed keep their state when a sync changes them.
+
+## 9. Report
+
 Report to the user: the release tag, the old and new upstream base, each conflict and how it was
-resolved, any fixup commits, the result of each step 5 check (and any that could not run), and the
-overlapping upstream features from step 4.
+resolved, any fixup commits, the result of each step 5 check (and any that could not run), the
+overlapping upstream features from step 4, and the workflows step 8 disabled or kept.
