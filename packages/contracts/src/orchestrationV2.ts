@@ -2832,6 +2832,7 @@ export const OrchestrationV2ThreadShellPatch = Schema.Struct({
   linkedPullRequest: OrchestrationV2ThreadShell.fields.linkedPullRequest,
   pullRequests: OrchestrationV2ThreadShell.fields.pullRequests,
   branchPullRequest: OrchestrationV2ThreadShell.fields.branchPullRequest,
+  jTickets: OrchestrationV2ThreadShell.fields.jTickets,
   issues: OrchestrationV2ThreadShell.fields.issues,
   lineage: Schema.optionalKey(OrchestrationV2ThreadShell.fields.lineage),
   forkedFrom: Schema.optionalKey(OrchestrationV2ThreadShell.fields.forkedFrom),
