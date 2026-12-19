@@ -5729,6 +5729,7 @@
   "ade9e61c4ba82bd0": "Projekt",
   "c58b93a7d1fc5b54": "Ärende",
   "bbb46141e6b2842e": "ID eller länk",
+  "47236cd982637ec6": "Ärende",
   "b6696b946a92478c": [["name"], " (installation, när klar)"],
   "28876a1af0f91aaf": [["name"], " (installation)"],
   "88cabe9d3d76aa3c": [["name"], " (när klar)"],
@@ -8340,7 +8341,11 @@
           [
             "term",
             "select",
-            { "cr": "ändringsbegäran", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "ändringsbegäran",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8349,7 +8354,11 @@
           [
             "term",
             "select",
-            { "cr": "ändringsbegäranden", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "ändringsbegäranden",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -8716,6 +8725,23 @@
   "95f022c48452dc26": "Okänt borttagningsfel i IndexedDB",
   "209af684ae725118": "Okänt markörfel i IndexedDB",
   "3d972ff4e82a7a4a": "Skrivbordsappens säkra lagring är inte tillgänglig i den här systemkontexten.",
+  "1ab5b17780ddd81b": "Tagg",
+  "7e836a88206ce352": "Gren",
+  "66d2befee975651a": "Frikopplad utcheckning",
+  "f8c75c5b0697a580": "Byggkälla",
+  "78b61dd93dfb3fe2": "Byggd",
+  "9cbdd2794c1f6d89": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " med ändringar som inte är committade"
+  ],
   "fc37d0dc21caa8aa": [
     "Markerade ",
     [
@@ -13565,7 +13591,17 @@
   "ec4bf0bce12d6b9c": "Länkar...",
   "3e42814d5a07cf27": "Länka",
   "2fa87a620c5db1e0": "Länka pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " vill merga in i ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " vill merga in i ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Kunde inte spara underhållaråtkomst",
   "0132728080519974": [
     "Kunde inte kopiera länken till ",
@@ -15223,7 +15259,14 @@
   "90084d8fffa782d8": "Länkad av dig",
   "d7ed527e069220cf": "Skapad från den här tråden",
   "8f6d43742110dd63": "Länkad av agenten",
-  "a3d03da7c8b9912e": ["länkad", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "länkad",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Hittad i stacken",
   "edd5611a96a67013": "Avfärdad",
   "3d6039f3e56f6448": "Väntar på värdens status",
@@ -15255,10 +15298,24 @@
   "5f029a6440de2840": "Länkade objekt är inte tillgängliga",
   "f4c3f09d10b451b3": "Trådens miljö är inte tillgänglig.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " länkad"], "other": [["count"], " länkade"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " länkad"],
+        "other": [["count"], " länkade"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " öppen"], "other": [["count"], " öppna"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " öppen"],
+        "other": [["count"], " öppna"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Bevakar: agenten vaknar när kontrollerna är klara, någon kommenterar eller grenen får konflikter",
   "15a560968264b0ed": "Öppna",
@@ -15940,7 +15997,16 @@
   "e05df18a60c4310e": "Delad policy",
   "1a242d5421628927": "Styr om bakgrundsarbete får köras efter att ett prenumererat intervall har utlösts.",
   "77fdf9a4e5c0285d": "Uppdatera status för fjärrgrenar i bakgrunden.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "sekund", "other": "sekunder" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "sekund",
+        "other": "sekunder"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervall för leverantörshälsa",
   "bae66b38e31db722": "Uppdatera leverantörernas tillgänglighet, versioner och autentiseringsstatus. Uppdateringar av modellkatalogen följer leverantörens uppdateringskontroller.",
   "4105164e21ea3baf": "Strömövervakning av värd",
@@ -17326,6 +17392,10 @@
   "9eae463720500113": "Lagras på servern.",
   "b6e27ab2537ef874": "Skapa en",
   "6d8e4ebc889bace9": "Lägg till konto",
+  "fac972ef1262fb93": "Inga anpassade gränser.",
+  "8d896671b514c8f9": "Följ en månatlig utgiftsgräns, till exempel en API-budget i företaget, på fliken Gränser på sidan Användning.",
+  "9ebcf2050fd7a404": [["amount"], " per månad"],
+  "4964ab5acc987963": ["+", ["percent"], " % påslag"],
   "efcff280a5c896b4": "Rensa alla villkor",
   "f9acaf4dcbd2ad74": "Ta bort villkor",
   "5e4f65d543e41b85": "Ta bort gruppen och dess villkor",
@@ -18610,6 +18680,8 @@
   "ffd3cdd328e21c9d": "Kopiera",
   "8693499e957364d1": "Skaffa fler tunnlar",
   "903d91cbbe864b52": "Inga sparade fjärrmiljöer",
+  "e75152b0dcd02d3e": "Föregående dag",
+  "5137a60a56319578": "Nästa dag",
   "b7ea7dfbb8ca647c": "Sö",
   "eaa3e59bdbab5a0c": "Må",
   "e18b319fd0e2ab91": "Ti",
@@ -18642,6 +18714,7 @@
   "3fd00c81db91d7e3": ["Ta bort filter ", ["number"]],
   "0b55e124bf2b5da8": ["Test för filter ", ["number"]],
   "19b2368587d9f9dc": ["Värde för filter ", ["number"]],
+  "633cf3defbeb0e7b": "Uppgiftsvy",
   "73bdcde8e15c5551": "Urvalet är inte tillgängligt",
   "6127c8cf5b30f592": "Uppgiften är inte tillgänglig",
   "3061e50bc3dcb4ed": "Uppgiften har tagits bort eller tillhör ett annat projekt. Kontrollera projektfiltret.",
@@ -18722,6 +18795,8 @@
   "20ff7cde5d7004c3": "Ange ett intervall på minst en minut.",
   "5e234c337a1af33b": "En gång är inte tillgängligt här",
   "5c0fceefa6b12b2c": "Den här miljön kör en äldre version av T3 Code. Uppdatera den för att schemalägga en engångsuppgift, eller välj ett annat schema.",
+  "31bcf03b79fef6ff": "Cron är inte tillgängligt här",
+  "b67e730f6c34ace2": "Den här miljön kör en äldre version av T3 Code. Uppdatera den för att schemalägga en cron-uppgift, eller välj ett annat schema.",
   "99799e968e7056d2": "Sökväg till utcheckningen krävs",
   "cab08d42617e77cc": "Ange sökvägen till utcheckningen som ska köras i.",
   "e9cb2528597b7ea5": "Kunde inte spara den schemalagda uppgiften",
@@ -18780,6 +18855,17 @@
   "732147fca729ea83": "Skapa uppgift",
   "5baf27d764acc26d": "Kör bara när alla filter matchar. Andra begäranden loggas som filtrerade. Separera värden för ”är en av” med kommatecken; ett värde får inte innehålla kommatecken.",
   "1abe7fdace9bed26": "Lägg till filter",
+  "316f12ddbabba34e": "Uttryck",
+  "8999d6b440d32f4d": "Minut, timme, dag i månaden, månad, veckodag, i miljöns tidszon.",
+  "1677ae591a59ae49": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " körs var 30:e minut från 9:00 till 16:30, måndag till fredag."
+  ],
+  "dc6de46021f4f9ec": "Lista",
+  "6cc3b9c5369465d4": "Kalender",
   "ce5c81a41b72193a": "Ny uppgift",
   "58d9625d53534eab": "Inga miljöer tillgängliga",
   "5a8eb023f363e0d8": "Anslut en miljö för att hantera schemalagda uppgifter.",
@@ -18820,6 +18906,7 @@
   "ce1b005dfc83db03": "Vid en tid",
   "dac46f3c9d007f8b": "En gång",
   "3a851981dc1fdfc4": "Med intervall",
+  "dc797371956718d8": "Cron",
   "dff69f5877b71ab0": "Vid webhook",
   "0d15db4c81851479": "Begäranden med samma nyckel körs bara en gång inom 7 dagar.",
   "a844a27ea5562bea": "Sammanslagning kör den senaste nyttolasten en gång när fönstret från den första leveransen stängs. Tomma nycklar körs som vanligt.",
@@ -18884,6 +18971,8 @@
     },
     "?"
   ],
+  "5b9348f7cb5312d5": "Gränsen försvinner från vyn Gränser. Användningshistoriken påverkas inte.",
+  "9f7742788fd9138d": "Ta bort gräns",
   "0d5b3b39f92c04e4": "Ta bort leverantör",
   "7702fc857b2ebb7c": [
     "Inget läser från ",
@@ -21026,6 +21115,8 @@
   "2b216db27a077978": ["En gång, ", ["time"]],
   "40373ae98a848e74": ["Var ", ["minutes"], ":e min"],
   "e072db7a156409f6": ["Var ", ["seconds"], ":e s"],
+  "ad885e061b84a9aa": ["Cron ", ["expression"]],
+  "12fb576e83e7cddd": ["Cron ", ["expression"], " ", ["zone"]],
   "6b3d4217064fa954": ["Dagligen kl. ", ["time"]],
   "362df710a2391084": ["Dagligen kl. ", ["time"], " ", ["zone"]],
   "9b383f94f8f2773c": ["Vardagar kl. ", ["time"]],
@@ -21033,6 +21124,7 @@
   "d233ff3336e524e0": [["days"], " kl. ", ["time"]],
   "40a6e4f62efd2581": [["days"], " kl. ", ["time"], " ", ["zone"]],
   "cfc0a563a750ab00": "Ogiltig körtid",
+  "5f7ca59ac6359398": "Ogiltigt cron-uttryck",
   "8717a38de691b3cc": "Välj ett datum och en tid.",
   "445228987d55156c": "Den tiden finns inte i din tidszon.",
   "d06cdbf2d15062e4": "Välj en tid.",
@@ -21141,6 +21233,10 @@
   "79cc709a153be9b7": "användning kvot hastighetsbegränsning återställning vakna återhämta fortsätt",
   "97159b8f9c3349a4": "användning kvot hastighetsbegränsning återställning återhämta fortsätt",
   "cac7d70a0cd22347": "dölj fäll ihop pågående bevakning trådar inkorg sidofält hylla",
+  "dcb7a67b207aa6e9": "Pull requests i sidofältet",
+  "191b37fe3604b37c": "pr pull request märke tråd rad dölj smal",
+  "7f8fba0567305b39": "Ärenden i sidofältet",
+  "3b6edb9f1abb9f82": "ärende ticket jira linear issue märke tråd rad dölj smal",
   "743dda5e37bdd614": "beta mappar projektträd klassiskt sidofält",
   "43eeee8c6cc810b8": "beta enkelt sidofält mapprader flera rader gren pull request detaljer",
   "87826b0c9c56666e": "dölj verktygsanrop kommandon redigeringar sökningar arbetslogg aktivitet tyst chatt zen bara slutliga svar",
@@ -21234,6 +21330,8 @@
   "7d8c4fc69eb08bd8": "agenter cli codex claude cursor grok fx kiro opencode antigravity google logga in logga ut installera prenumeration instanser autentisering api-nyckel modeller konfiguration binär sökväg konfigurationskatalog codex_home skugghem slutpunkt argument miljövariabler visningsnamn accentfärg anpassad favorit dold automatisk komprimering inbyggda sessioner importera återuppta",
   "c7d523a8080278d1": "Användningsleverantörer",
   "5adabd515ad931c3": "användningskällor CLIProxyAPI CLI-proxy hubb kvot prenumeration gränser hanteringsnyckel lägg till ta bort",
+  "8521f7e1caca7787": "Anpassade användningsgränser",
+  "21ae59551957c742": "användning gränser budget månatlig utgifter dollar USD företag API endpoint påslag kostnad tak",
   "9064800223f7e641": "Textgeneratorer",
   "4789486105d5b4aa": "modell api api-nyckel openai openrouter anthropic ollama lm studio anpassad slutpunkt bas-url trådtitlar commit-meddelanden",
   "ba742ef27be1950e": "Intervall för hälsokontroll",
@@ -21698,6 +21796,8 @@
     }
   ],
   "3d9a2f6b9c114039": "Leverantörer",
+  "938f330bd608e0d2": "Ingen ansluten miljö har leverantörer vars användning en gräns kan räkna.",
+  "b20b1fa645a42f79": "Räknas inte",
   "f4baf8deafbb227d": "Överhoppad",
   "f938bb483eb3d189": "startar om sist",
   "c7a96a282279387e": "uppdatera T3 Code på den datorn",
@@ -22003,6 +22103,45 @@
   "4e3651869ea68676": "Konfigurationsförlopp",
   "e7bc1ae8c3cc7ad1": [["step"], ", steg ", ["number"], ", ", ["summary"]],
   "714f828e9d55616b": [["step"], ", steg ", ["number"]],
+  "040d2629a007cb34": "en miljö som inte är ansluten",
+  "80bf0ac1ade5bd15": ["Väntar på att ", ["environment"], " rapporterar användning."],
+  "722473437a2d8ee0": [
+    "Utgifter från ",
+    ["environment"],
+    " saknas eftersom den inte rapporterar användning."
+  ],
+  "23a6aeaa61ab5409": [
+    "På ",
+    ["environment"],
+    " spåras inte användningen per leverantör, så dess utgifter saknas."
+  ],
+  "f676d427bc10b477": [["providers"], " läser samma historik, så den räknas en gång i totalen."],
+  "62ad3f5a8ac19a3c": [
+    ["provider"],
+    " har ingen användning som den här gränsen kan räkna på ",
+    ["environment"],
+    "."
+  ],
+  "4598b7a4aa85f203": [
+    ["provider"],
+    " delar sin historik med ",
+    ["others"],
+    ", så deras användning räknas också."
+  ],
+  "2ae1b50ac19f2144": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["formatted"], " förfrågan använde en modell utan känt pris och räknas inte."],
+        "other": [["formatted"], " förfrågningar använde modeller utan känt pris och räknas inte."]
+      }
+    ]
+  ],
+  "12327158cc1aab07": ["av ", ["amount"]],
+  "7fdb308577a3d82b": ["Inklusive +", ["percent"], " % påslag"],
+  "9eb6acc743bae286": ["Sparad på ", ["environment"]],
+  "ced9e17d1efc4154": "Anpassade gränser",
   "8d802467f2a7f93b": "Visa agenternas användning?",
   "7722abfa18e471c0": "T3 Code läser det här från varje agent, i hela systemet. Välj vilka agenter du tillåter.",
   "d0eb90f0a42166b7": "Tillåt inte",
@@ -22162,6 +22301,22 @@
   "9e0cde6ba449c59f": "Klar",
   "cd31d4062208981f": "Alla leverantörer",
   "8a34e6f68c332c58": "Inga leverantörer",
+  "932caadce668bc02": "Redigera anpassad gräns",
+  "877504a7f8357038": "Lägg till en anpassad gräns",
+  "e1b64b8953a4cfb2": "Företags-API",
+  "abba0b6db5d0913f": "Spara gräns",
+  "a8fc205466c5415b": "Lägg till gräns",
+  "6159f4d1541899c2": "Lägg till gräns",
+  "5aa3355050cbdf97": [
+    "Räknar den prissatta användningen för de valda leverantörerna från 00:00 UTC den 1:a varje månad. Sparad på ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "; leverantörer i andra miljöer räknas medan de är anslutna."
+  ],
+  "3edea71115f69c57": "Månadsgräns (USD)",
+  "4dfa5b4b43c3eedb": "Påslag (%)",
   "ad11c55af6f82c01": [
     [
       "count",
@@ -22356,6 +22511,11 @@
       }
     ]
   ],
+  "1eea211b7c1382e7": "Föregående vecka",
+  "39d2d251b999f970": "Schemalagda körningar",
+  "4afb2eccc76bbd37": "Den här veckan",
+  "e38a49ef68ec9c3b": "Inga körningar den här veckan",
+  "fb2b29d37efef150": "Övriga uppgifter",
   "6e273cbecdaed47a": [["count"], " väntar på dig"],
   "eea200a1bede92b3": [["count"], " väntar"],
   "417e75621733422e": [["count"], " besvarade"],
@@ -22725,6 +22885,26 @@
     },
     "."
   ],
+  "b52ed375254e7ad2": "Återställ pull requests i sidofältet till standard",
+  "ac796afee2cc120e": "Visa en tråds pull request på dess rad i sidofältet.",
+  "0b410ffea3048853": "Återställ ärenden i sidofältet till standard",
+  "8d68cc80004f606b": "Visa en tråds länkade ärenden på dess rad i sidofältet.",
+  "9abd7292197deee9": ["Ärende ", ["key"]],
+  "31bb77e65b85fcb3": "Klistra in ärendets http(s)-URL.",
+  "36e2917daba0c99e": "Ange ärendets ID; det går inte att läsa ut från den här URL:en.",
+  "78d113f2761938da": "Det gick inte att länka ärendet.",
+  "11feb27dc31338c4": "Det gick inte att ta bort länken till ärendet.",
+  "f35dbbc8491d0bd1": "Trådens ärenden",
+  "7d1fabb347b6637d": "Länka ärende",
+  "36b1498be73634b9": ["Ta bort länken till ", ["key"]],
+  "117006c3e51276a1": "Ärende-URL",
+  "a0ac72a96f85e96e": ["Ärende-ID, till exempel ", ["example"]],
+  "711e661c80338a9c": "Ärende-ID",
+  "50b2fd7b27817223": "Länka",
+  "a822b98016c89f19": "Länka ett ärende från en ärendehanterare via dess URL. T3 Code kontaktar aldrig ärendehanteraren.",
+  "91eb3460c7250634": "Hantera trådens ärenden",
+  "8b1e8d89be57f4b4": "Länka ärende till tråd",
+  "42be1be4bb431c33": "Det går inte att öppna ärendelänken",
   "7196a691b6f6f9c1": [
     "Begäran till den primära miljön misslyckades under ",
     ["operation"],
@@ -23560,8 +23740,21 @@
   "a0a40e4f3b7652dd": ["Poster i ", ["label"]],
   "6bfbb7478e35f0f6": "ordlistan",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" via ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " via ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Det gick inte att infoga färdighetens instruktioner. Välj en fullständig, läsbar lokal färdighetsfil.",
   "c626556267b04869": "Dikteringen skickades inte. Spara nycklarna säkert eller ta bort dem från det ursprungliga utkastet och skicka igen.",
@@ -23585,11 +23778,21 @@
     " i inställningarna för versionshantering."
   ],
   "a21254b9f28477f8": [["label"], "-konto för ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Standard (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Standard (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Standard",
   "9074ac3bf0bf490a": [
     "Den här inloggningen är inte längre inloggad, så ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " använder standardkontot."
   ],
   "4e1b110c75783939": "Ta bort åsidosättning",

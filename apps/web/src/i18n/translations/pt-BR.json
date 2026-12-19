@@ -5764,6 +5764,7 @@
   "ade9e61c4ba82bd0": "Projeto",
   "c58b93a7d1fc5b54": "Issue",
   "bbb46141e6b2842e": "ID ou link",
+  "47236cd982637ec6": "Ticket",
   "b6696b946a92478c": [["name"], " (setup, ao concluir)"],
   "28876a1af0f91aaf": [["name"], " (setup)"],
   "88cabe9d3d76aa3c": [["name"], " (ao concluir)"],
@@ -8434,7 +8435,11 @@
           [
             "term",
             "select",
-            { "cr": "solicitação de alteração", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "solicitação de alteração",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8443,7 +8448,11 @@
           [
             "term",
             "select",
-            { "cr": "solicitações de alteração", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "solicitações de alteração",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -8795,6 +8804,23 @@
   "95f022c48452dc26": "Erro desconhecido de remoção do IndexedDB",
   "209af684ae725118": "Erro desconhecido de cursor do IndexedDB",
   "3d972ff4e82a7a4a": "O armazenamento seguro do desktop não está disponível neste contexto do sistema.",
+  "1ab5b17780ddd81b": "Tag",
+  "7e836a88206ce352": "Branch",
+  "66d2befee975651a": "Checkout desanexado",
+  "f8c75c5b0697a580": "Origem do build",
+  "78b61dd93dfb3fe2": "Compilado",
+  "9cbdd2794c1f6d89": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " com alterações não commitadas"
+  ],
   "fc37d0dc21caa8aa": [
     [
       "count",
@@ -13667,7 +13693,17 @@
   "ec4bf0bce12d6b9c": "Vinculando...",
   "3e42814d5a07cf27": "Vincular",
   "2fa87a620c5db1e0": "Vincular pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " quer mesclar em ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " quer mesclar em ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Não foi possível salvar o acesso dos mantenedores",
   "0132728080519974": [
     "Falha ao copiar o link ",
@@ -15326,7 +15362,14 @@
   "90084d8fffa782d8": "Vinculado por você",
   "d7ed527e069220cf": "Criado a partir desta thread",
   "8f6d43742110dd63": "Vinculado pelo agente",
-  "a3d03da7c8b9912e": ["vinculado", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "vinculado",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Encontrado na pilha",
   "edd5611a96a67013": "Dispensado",
   "3d6039f3e56f6448": "Aguardando o estado do host",
@@ -15359,10 +15402,24 @@
   "5f029a6440de2840": "Itens vinculados indisponíveis",
   "f4c3f09d10b451b3": "O ambiente da thread não está disponível.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " vinculado"], "other": [["count"], " vinculados"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " vinculado"],
+        "other": [["count"], " vinculados"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " aberto"], "other": [["count"], " abertos"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " aberto"],
+        "other": [["count"], " abertos"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Acompanhando: o agente é ativado quando as verificações terminam, alguém comenta ou o branch entra em conflito",
   "15a560968264b0ed": "Abrir",
@@ -16055,7 +16112,16 @@
   "e05df18a60c4310e": "Política compartilhada",
   "1a242d5421628927": "Controla se o trabalho em segundo plano pode rodar depois que um intervalo inscrito dispara.",
   "77fdf9a4e5c0285d": "Atualiza o status dos branches remotos em segundo plano.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "segundo", "other": "segundos" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "segundo",
+        "other": "segundos"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervalo de saúde dos provedores",
   "bae66b38e31db722": "Atualiza a disponibilidade, as versões e o estado de autenticação dos provedores. As atualizações do catálogo de modelos seguem as verificações de atualização dos provedores.",
   "4105164e21ea3baf": "Monitor de energia do host",
@@ -17458,6 +17524,10 @@
   "9eae463720500113": "Armazenado no servidor.",
   "b6e27ab2537ef874": "Criar um",
   "6d8e4ebc889bace9": "Adicionar conta",
+  "fac972ef1262fb93": "Nenhum limite personalizado.",
+  "8d896671b514c8f9": "Acompanhe um limite de gastos mensal, como um orçamento corporativo de API, na aba Limites da página Uso.",
+  "9ebcf2050fd7a404": [["amount"], " por mês"],
+  "4964ab5acc987963": ["+", ["percent"], "% de acréscimo"],
   "efcff280a5c896b4": "Limpar todas as condições",
   "f9acaf4dcbd2ad74": "Remover condição",
   "5e4f65d543e41b85": "Remover grupo e as condições dele",
@@ -18750,6 +18820,8 @@
   "ffd3cdd328e21c9d": "Copiar",
   "8693499e957364d1": "Obter mais túneis",
   "903d91cbbe864b52": "Nenhum ambiente remoto salvo",
+  "e75152b0dcd02d3e": "Dia anterior",
+  "5137a60a56319578": "Próximo dia",
   "b7ea7dfbb8ca647c": "Do",
   "eaa3e59bdbab5a0c": "Se",
   "e18b319fd0e2ab91": "Te",
@@ -18782,6 +18854,7 @@
   "3fd00c81db91d7e3": ["Remover filtro ", ["number"]],
   "0b55e124bf2b5da8": ["Teste do filtro ", ["number"]],
   "19b2368587d9f9dc": ["Valor do filtro ", ["number"]],
+  "633cf3defbeb0e7b": "Visualização de tarefas",
   "73bdcde8e15c5551": "Seleção indisponível",
   "6127c8cf5b30f592": "Tarefa indisponível",
   "3061e50bc3dcb4ed": "Esta tarefa foi excluída ou pertence a outro projeto. Verifique o filtro de projeto.",
@@ -18862,6 +18935,8 @@
   "20ff7cde5d7004c3": "Informe um intervalo de pelo menos um minuto.",
   "5e234c337a1af33b": "\"Uma vez\" não está disponível aqui",
   "5c0fceefa6b12b2c": "Este ambiente roda uma versão antiga do T3 Code. Atualize-o para agendar uma tarefa única ou escolha outro agendamento.",
+  "31bcf03b79fef6ff": "Cron não está disponível aqui",
+  "b67e730f6c34ace2": "Este ambiente executa uma versão mais antiga do T3 Code. Atualize-a para agendar uma tarefa cron ou escolha outro agendamento.",
   "99799e968e7056d2": "O caminho do checkout é obrigatório",
   "cab08d42617e77cc": "Informe o caminho do checkout em que executar.",
   "e9cb2528597b7ea5": "Não foi possível salvar a tarefa agendada",
@@ -18920,6 +18995,17 @@
   "732147fca729ea83": "Criar tarefa",
   "5baf27d764acc26d": "Executa só quando todos os filtros correspondem. As outras requisições são registradas como filtradas. Separe os valores de “é um de” com vírgulas; um valor não pode conter vírgula.",
   "1abe7fdace9bed26": "Adicionar filtro",
+  "316f12ddbabba34e": "Expressão",
+  "8999d6b440d32f4d": "Minuto, hora, dia do mês, mês e dia da semana, no fuso horário do ambiente.",
+  "1677ae591a59ae49": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " é executado a cada 30 minutos, das 9:00 às 16:30, de segunda a sexta-feira."
+  ],
+  "dc6de46021f4f9ec": "Lista",
+  "6cc3b9c5369465d4": "Calendário",
   "ce5c81a41b72193a": "Nova tarefa",
   "58d9625d53534eab": "Nenhum ambiente disponível",
   "5a8eb023f363e0d8": "Conecte um ambiente para gerenciar tarefas agendadas.",
@@ -18960,6 +19046,7 @@
   "ce1b005dfc83db03": "Em um horário",
   "dac46f3c9d007f8b": "Uma vez",
   "3a851981dc1fdfc4": "A cada intervalo",
+  "dc797371956718d8": "Cron",
   "dff69f5877b71ab0": "Por webhook",
   "0d15db4c81851479": "Requisições com a mesma chave executam só uma vez em 7 dias.",
   "a844a27ea5562bea": "O agrupamento executa o payload mais recente uma vez quando a janela iniciada pela primeira entrega fecha. Chaves vazias executam normalmente.",
@@ -19024,6 +19111,8 @@
     },
     "?"
   ],
+  "5b9348f7cb5312d5": "O limite sai da visualização Limites. O histórico de uso não é afetado.",
+  "9f7742788fd9138d": "Remover limite",
   "0d5b3b39f92c04e4": "Remover provedor",
   "7702fc857b2ebb7c": [
     "Nada lê de ",
@@ -21164,6 +21253,8 @@
   "2b216db27a077978": ["Uma vez, ", ["time"]],
   "40373ae98a848e74": ["A cada ", ["minutes"], " min"],
   "e072db7a156409f6": ["A cada ", ["seconds"], " s"],
+  "ad885e061b84a9aa": ["Cron ", ["expression"]],
+  "12fb576e83e7cddd": ["Cron ", ["expression"], " ", ["zone"]],
   "6b3d4217064fa954": ["Diariamente às ", ["time"]],
   "362df710a2391084": ["Diariamente às ", ["time"], " ", ["zone"]],
   "9b383f94f8f2773c": ["Dias úteis às ", ["time"]],
@@ -21171,6 +21262,7 @@
   "d233ff3336e524e0": [["days"], " às ", ["time"]],
   "40a6e4f62efd2581": [["days"], " às ", ["time"], " ", ["zone"]],
   "cfc0a563a750ab00": "Horário de execução inválido",
+  "5f7ca59ac6359398": "Expressão cron inválida",
   "8717a38de691b3cc": "Escolha uma data e um horário.",
   "445228987d55156c": "Esse horário não existe no seu fuso horário.",
   "d06cdbf2d15062e4": "Escolha um horário.",
@@ -21279,6 +21371,10 @@
   "79cc709a153be9b7": "uso cota limite de taxa redefinir despertar recuperar continuar",
   "97159b8f9c3349a4": "uso cota limite de taxa redefinir recuperar continuar",
   "cac7d70a0cd22347": "ocultar agrupar em execução monitoramento threads caixa de entrada barra lateral prateleira",
+  "dcb7a67b207aa6e9": "Pull requests na barra lateral",
+  "191b37fe3604b37c": "pr pull request selo badge thread linha ocultar estreito",
+  "7f8fba0567305b39": "Tickets na barra lateral",
+  "3b6edb9f1abb9f82": "ticket jira linear issue selo badge thread linha ocultar estreito",
   "743dda5e37bdd614": "beta pastas projeto árvore barra lateral clássica",
   "43eeee8c6cc810b8": "beta barra lateral sem graça pasta linhas várias linhas branch pull request detalhes",
   "87826b0c9c56666e": "ocultar chamadas de ferramentas comandos edições pesquisas registro de trabalho atividade chat silencioso zen só respostas finais",
@@ -21372,6 +21468,8 @@
   "7d8c4fc69eb08bd8": "agentes cli codex claude cursor grok fx kiro opencode antigravity google entrar sair instalar assinatura instâncias autenticação chave de api modelos configuração caminho do binário diretório de configuração codex_home shadow home endpoint argumentos variáveis de ambiente nome de exibição cor de destaque personalizado favorito oculto compactação automática sessões nativas importar retomar",
   "c7d523a8080278d1": "Provedores de uso",
   "5adabd515ad931c3": "fontes de uso CLIProxyAPI proxy de CLI hub cota assinatura limites chave de gerenciamento adicionar remover",
+  "8521f7e1caca7787": "Limites de uso personalizados",
+  "21ae59551957c742": "uso limites orçamento mensal gasto dólares USD corporativo API endpoint acréscimo custo teto",
   "9064800223f7e641": "Geradores de texto",
   "4789486105d5b4aa": "modelo api chave de api openai openrouter anthropic ollama lm studio endpoint personalizado url base títulos de threads mensagens de commit",
   "ba742ef27be1950e": "Intervalo de verificação de saúde",
@@ -21841,6 +21939,8 @@
     }
   ],
   "3d9a2f6b9c114039": "Provedores",
+  "938f330bd608e0d2": "Nenhum ambiente conectado tem provedores cujo uso um limite possa contar.",
+  "b20b1fa645a42f79": "Não contado",
   "f4baf8deafbb227d": "Ignorado",
   "f938bb483eb3d189": "reinicia por último",
   "c7a96a282279387e": "atualize o T3 Code nessa máquina",
@@ -22147,6 +22247,51 @@
   "4e3651869ea68676": "Progresso da configuração",
   "e7bc1ae8c3cc7ad1": [["step"], ", etapa ", ["number"], ", ", ["summary"]],
   "714f828e9d55616b": [["step"], ", etapa ", ["number"]],
+  "040d2629a007cb34": "um ambiente não conectado",
+  "80bf0ac1ade5bd15": ["Aguardando ", ["environment"], " informar o uso."],
+  "722473437a2d8ee0": [
+    "Faltam os gastos de ",
+    ["environment"],
+    ", pois ele não está informando o uso."
+  ],
+  "23a6aeaa61ab5409": [
+    "Em ",
+    ["environment"],
+    " o uso não é rastreado por provedor, então seus gastos estão faltando."
+  ],
+  "f676d427bc10b477": [
+    ["providers"],
+    " leem o mesmo histórico, então ele conta uma única vez no total."
+  ],
+  "62ad3f5a8ac19a3c": [
+    ["provider"],
+    " não tem uso que este limite possa contar em ",
+    ["environment"],
+    "."
+  ],
+  "4598b7a4aa85f203": [
+    ["provider"],
+    " compartilha seu histórico com ",
+    ["others"],
+    ", então o uso deles também conta."
+  ],
+  "2ae1b50ac19f2144": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["formatted"], " solicitação usou um modelo sem preço conhecido e não é contada."],
+        "other": [
+          ["formatted"],
+          " solicitações usaram modelos sem preço conhecido e não são contadas."
+        ]
+      }
+    ]
+  ],
+  "12327158cc1aab07": ["de ", ["amount"]],
+  "7fdb308577a3d82b": ["Inclui +", ["percent"], "% de acréscimo"],
+  "9eb6acc743bae286": ["Salvo em ", ["environment"]],
+  "ced9e17d1efc4154": "Limites personalizados",
   "8d802467f2a7f93b": "Mostrar o uso dos agentes?",
   "7722abfa18e471c0": "O T3 Code lê isso de cada agente em todo o sistema. Escolha quais agentes permitir.",
   "d0eb90f0a42166b7": "Não permitir",
@@ -22331,6 +22476,22 @@
   "9e0cde6ba449c59f": "Pronto",
   "cd31d4062208981f": "Todos os provedores",
   "8a34e6f68c332c58": "Nenhum provedor",
+  "932caadce668bc02": "Editar limite personalizado",
+  "877504a7f8357038": "Adicionar um limite personalizado",
+  "e1b64b8953a4cfb2": "API corporativa",
+  "abba0b6db5d0913f": "Salvar limite",
+  "a8fc205466c5415b": "Adicionar limite",
+  "6159f4d1541899c2": "Adicionar limite",
+  "5aa3355050cbdf97": [
+    "Conta o uso com preço dos provedores escolhidos a partir das 00:00 UTC do dia 1 de cada mês. Salvo em ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "; provedores em outros ambientes contam enquanto estiverem conectados."
+  ],
+  "3edea71115f69c57": "Limite mensal (USD)",
+  "4dfa5b4b43c3eedb": "Acréscimo (%)",
   "ad11c55af6f82c01": [
     [
       "count",
@@ -22526,6 +22687,11 @@
       }
     ]
   ],
+  "1eea211b7c1382e7": "Semana anterior",
+  "39d2d251b999f970": "Execuções agendadas",
+  "4afb2eccc76bbd37": "Esta semana",
+  "e38a49ef68ec9c3b": "Nenhuma execução nesta semana",
+  "fb2b29d37efef150": "Outras tarefas",
   "6e273cbecdaed47a": [["count"], " esperando por você"],
   "eea200a1bede92b3": [["count"], " aguardando"],
   "417e75621733422e": [["count"], " respondidas"],
@@ -22896,6 +23062,26 @@
     },
     "."
   ],
+  "b52ed375254e7ad2": "Redefinir pull requests na barra lateral para o padrão",
+  "ac796afee2cc120e": "Mostra o pull request de uma thread na linha dela na barra lateral.",
+  "0b410ffea3048853": "Redefinir tickets na barra lateral para o padrão",
+  "8d68cc80004f606b": "Mostra os tickets vinculados de uma thread na linha dela na barra lateral.",
+  "9abd7292197deee9": ["Ticket ", ["key"]],
+  "31bb77e65b85fcb3": "Cole a URL http(s) do ticket.",
+  "36e2917daba0c99e": "Digite o ID do ticket; ele não pode ser lido desta URL.",
+  "78d113f2761938da": "Não foi possível vincular o ticket.",
+  "11feb27dc31338c4": "Não foi possível desvincular o ticket.",
+  "f35dbbc8491d0bd1": "Tickets da thread",
+  "7d1fabb347b6637d": "Vincular ticket",
+  "36b1498be73634b9": ["Desvincular ", ["key"]],
+  "117006c3e51276a1": "URL do ticket",
+  "a0ac72a96f85e96e": ["ID do ticket, como ", ["example"]],
+  "711e661c80338a9c": "ID do ticket",
+  "50b2fd7b27817223": "Vincular",
+  "a822b98016c89f19": "Vincule um ticket de um rastreador de issues pela URL. O T3 Code nunca contata o rastreador.",
+  "91eb3460c7250634": "Gerenciar tickets da thread",
+  "8b1e8d89be57f4b4": "Vincular ticket à thread",
+  "42be1be4bb431c33": "Não foi possível abrir o link do ticket",
   "7196a691b6f6f9c1": [
     "A requisição ao ambiente principal falhou durante ",
     ["operation"],
@@ -23736,8 +23922,21 @@
   "a0a40e4f3b7652dd": ["Entradas do ", ["label"]],
   "6bfbb7478e35f0f6": "dicionário",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" via ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " via ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Não foi possível inserir as instruções da habilidade. Escolha um arquivo de habilidade local completo e legível.",
   "c626556267b04869": "O ditado não foi enviado. Proteja ou remova as chaves do rascunho original e envie novamente.",
@@ -23761,11 +23960,21 @@
     " nas configurações de Controle de versão."
   ],
   "a21254b9f28477f8": ["Conta do ", ["label"], " para ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Padrão (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Padrão (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Padrão",
   "9074ac3bf0bf490a": [
     "Este login não está mais conectado, então ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " usa a conta padrão."
   ],
   "4e1b110c75783939": "Remover substituição",

@@ -5819,6 +5819,7 @@
   "ade9e61c4ba82bd0": "Projekt",
   "c58b93a7d1fc5b54": "Issue",
   "bbb46141e6b2842e": "ID oder Link",
+  "47236cd982637ec6": "Ticket",
   "b6696b946a92478c": [["name"], " (Setup, beim Erledigen)"],
   "28876a1af0f91aaf": [["name"], " (Setup)"],
   "88cabe9d3d76aa3c": [["name"], " (beim Erledigen)"],
@@ -8840,6 +8841,23 @@
   "95f022c48452dc26": "Unbekannter IndexedDB-Fehler beim Entfernen",
   "209af684ae725118": "Unbekannter IndexedDB-Cursorfehler",
   "3d972ff4e82a7a4a": "Der sichere Desktop-Speicher ist in diesem Systemkontext nicht verfügbar.",
+  "1ab5b17780ddd81b": "Tag",
+  "7e836a88206ce352": "Branch",
+  "66d2befee975651a": "Losgelöster Checkout",
+  "f8c75c5b0697a580": "Build-Quelle",
+  "78b61dd93dfb3fe2": "Erstellt",
+  "9cbdd2794c1f6d89": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " mit nicht committeten Änderungen"
+  ],
   "fc37d0dc21caa8aa": [
     [
       "count",
@@ -13778,7 +13796,17 @@
   "ec4bf0bce12d6b9c": "Wird verknüpft...",
   "3e42814d5a07cf27": "Verknüpfen",
   "2fa87a620c5db1e0": "Pull Request verknüpfen",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " möchte mergen in ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " möchte mergen in ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Maintainer-Zugriff konnte nicht gespeichert werden",
   "0132728080519974": [
     [
@@ -15357,7 +15385,14 @@
   "90084d8fffa782d8": "Von dir verknüpft",
   "d7ed527e069220cf": "Aus diesem Thread erstellt",
   "8f6d43742110dd63": "Vom Agenten verknüpft",
-  "a3d03da7c8b9912e": ["verknüpft", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "verknüpft",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Im Stack gefunden",
   "edd5611a96a67013": "Verworfen",
   "3d6039f3e56f6448": "Warte auf Status des Hosts",
@@ -15386,10 +15421,24 @@
   "5f029a6440de2840": "Verknüpfte Elemente nicht verfügbar",
   "f4c3f09d10b451b3": "Die Umgebung des Threads ist nicht verfügbar.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " verknüpft"], "other": [["count"], " verknüpft"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " verknüpft"],
+        "other": [["count"], " verknüpft"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " offen"], "other": [["count"], " offen"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " offen"],
+        "other": [["count"], " offen"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Beobachtet: Der Agent wird geweckt, wenn Checks fertig sind, jemand kommentiert oder der Branch Konflikte hat",
   "15a560968264b0ed": "Öffnen",
@@ -16089,7 +16138,16 @@
   "e05df18a60c4310e": "Gemeinsame Richtlinie",
   "1a242d5421628927": "Steuert, ob Hintergrundarbeit laufen darf, nachdem ein abonniertes Intervall ausgelöst wurde.",
   "77fdf9a4e5c0285d": "Status der Remote-Branches im Hintergrund aktualisieren.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "Sekunde", "other": "Sekunden" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "Sekunde",
+        "other": "Sekunden"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervall für Anbieterzustand",
   "bae66b38e31db722": "Verfügbarkeit, Versionen und Anmeldestatus der Anbieter aktualisieren. Aktualisierungen des Modellkatalogs folgen den Update-Prüfungen der Anbieter.",
   "4105164e21ea3baf": "Energiemonitor des Hosts",
@@ -17510,6 +17568,10 @@
   "9eae463720500113": "Auf dem Server gespeichert.",
   "b6e27ab2537ef874": "Erstellen",
   "6d8e4ebc889bace9": "Konto hinzufügen",
+  "fac972ef1262fb93": "Keine benutzerdefinierten Limits.",
+  "8d896671b514c8f9": "Verfolge ein monatliches Ausgabenlimit, etwa ein API-Budget deines Unternehmens, im Tab „Limits“ der Nutzungsseite.",
+  "9ebcf2050fd7a404": [["amount"], " pro Monat"],
+  "4964ab5acc987963": ["+", ["percent"], " % Aufschlag"],
   "efcff280a5c896b4": "Alle Bedingungen löschen",
   "f9acaf4dcbd2ad74": "Bedingung entfernen",
   "5e4f65d543e41b85": "Gruppe und ihre Bedingungen entfernen",
@@ -18790,6 +18852,8 @@
   "ffd3cdd328e21c9d": "Kopieren",
   "8693499e957364d1": "Mehr Tunnel erhalten",
   "903d91cbbe864b52": "Keine gespeicherten Remote-Umgebungen",
+  "e75152b0dcd02d3e": "Vorheriger Tag",
+  "5137a60a56319578": "Nächster Tag",
   "b7ea7dfbb8ca647c": "So",
   "eaa3e59bdbab5a0c": "Mo",
   "e18b319fd0e2ab91": "Di",
@@ -18822,6 +18886,7 @@
   "3fd00c81db91d7e3": ["Filter ", ["number"], " entfernen"],
   "0b55e124bf2b5da8": ["Test von Filter ", ["number"]],
   "19b2368587d9f9dc": ["Wert von Filter ", ["number"]],
+  "633cf3defbeb0e7b": "Aufgabenansicht",
   "73bdcde8e15c5551": "Auswahl nicht verfügbar",
   "6127c8cf5b30f592": "Aufgabe nicht verfügbar",
   "3061e50bc3dcb4ed": "Diese Aufgabe wurde gelöscht oder gehört zu einem anderen Projekt. Prüfe deinen Projektfilter.",
@@ -18902,6 +18967,8 @@
   "20ff7cde5d7004c3": "Gib ein Intervall von mindestens einer Minute ein.",
   "5e234c337a1af33b": "„Einmal“ ist hier nicht verfügbar",
   "5c0fceefa6b12b2c": "Diese Umgebung verwendet eine ältere Version von T3 Code. Aktualisiere sie, um eine einmalige Aufgabe zu planen, oder wähle einen anderen Zeitplan.",
+  "31bcf03b79fef6ff": "Cron ist hier nicht verfügbar",
+  "b67e730f6c34ace2": "In dieser Umgebung läuft eine ältere Version von T3 Code. Aktualisiere sie, um eine Cron-Aufgabe zu planen, oder wähle einen anderen Zeitplan.",
   "99799e968e7056d2": "Checkout-Pfad ist erforderlich",
   "cab08d42617e77cc": "Gib den Pfad des Checkouts ein, in dem die Aufgabe laufen soll.",
   "e9cb2528597b7ea5": "Geplante Aufgabe konnte nicht gespeichert werden",
@@ -18960,6 +19027,17 @@
   "732147fca729ea83": "Aufgabe erstellen",
   "5baf27d764acc26d": "Nur ausführen, wenn alle Filter zutreffen. Andere Anfragen werden als gefiltert protokolliert. Trenne „ist eines von“-Werte mit Kommas; ein Wert darf kein Komma enthalten.",
   "1abe7fdace9bed26": "Filter hinzufügen",
+  "316f12ddbabba34e": "Ausdruck",
+  "8999d6b440d32f4d": "Minute, Stunde, Tag des Monats, Monat, Wochentag, in der Zeitzone der Umgebung.",
+  "1677ae591a59ae49": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " wird montags bis freitags von 9:00 bis 16:30 alle 30 Minuten ausgeführt."
+  ],
+  "dc6de46021f4f9ec": "Liste",
+  "6cc3b9c5369465d4": "Kalender",
   "ce5c81a41b72193a": "Neue Aufgabe",
   "58d9625d53534eab": "Keine Umgebungen verfügbar",
   "5a8eb023f363e0d8": "Verbinde eine Umgebung, um geplante Aufgaben zu verwalten.",
@@ -19000,6 +19078,7 @@
   "ce1b005dfc83db03": "Zu einer Uhrzeit",
   "dac46f3c9d007f8b": "Einmal",
   "3a851981dc1fdfc4": "In einem Intervall",
+  "dc797371956718d8": "Cron",
   "dff69f5877b71ab0": "Per Webhook",
   "0d15db4c81851479": "Anfragen mit demselben Schlüssel werden innerhalb von 7 Tagen nur einmal ausgeführt.",
   "a844a27ea5562bea": "Beim Zusammenfassen wird die neueste Payload einmal ausgeführt, wenn das Zeitfenster ab der ersten Zustellung endet. Leere Schlüssel werden normal ausgeführt.",
@@ -19063,6 +19142,8 @@
     },
     " entfernen?"
   ],
+  "5b9348f7cb5312d5": "Das Limit verschwindet aus der Limits-Ansicht. Der Nutzungsverlauf bleibt unverändert.",
+  "9f7742788fd9138d": "Limit entfernen",
   "0d5b3b39f92c04e4": "Anbieter entfernen",
   "7702fc857b2ebb7c": [
     "Nichts liest aus ",
@@ -21218,6 +21299,8 @@
   "2b216db27a077978": ["Einmal, ", ["time"]],
   "40373ae98a848e74": ["Alle ", ["minutes"], " Min."],
   "e072db7a156409f6": ["Alle ", ["seconds"], " Sek."],
+  "ad885e061b84a9aa": ["Cron ", ["expression"]],
+  "12fb576e83e7cddd": ["Cron ", ["expression"], " ", ["zone"]],
   "6b3d4217064fa954": ["Täglich um ", ["time"]],
   "362df710a2391084": ["Täglich um ", ["time"], " ", ["zone"]],
   "9b383f94f8f2773c": ["Werktags um ", ["time"]],
@@ -21225,6 +21308,7 @@
   "d233ff3336e524e0": [["days"], " um ", ["time"]],
   "40a6e4f62efd2581": [["days"], " um ", ["time"], " ", ["zone"]],
   "cfc0a563a750ab00": "Ungültige Ausführungszeit",
+  "5f7ca59ac6359398": "Ungültiger Cron-Ausdruck",
   "8717a38de691b3cc": "Wähle ein Datum und eine Uhrzeit.",
   "445228987d55156c": "Diese Uhrzeit existiert in deiner Zeitzone nicht.",
   "d06cdbf2d15062e4": "Wähle eine Uhrzeit.",
@@ -21333,6 +21417,10 @@
   "79cc709a153be9b7": "nutzung kontingent rate limit zurücksetzen aufwecken wiederherstellen fortsetzen",
   "97159b8f9c3349a4": "nutzung kontingent rate limit zurücksetzen wiederherstellen fortsetzen",
   "cac7d70a0cd22347": "ausblenden einklappen laufende überwachende threads posteingang seitenleiste in arbeit ablage",
+  "dcb7a67b207aa6e9": "Pull Requests in der Seitenleiste",
+  "191b37fe3604b37c": "pr pull request badge abzeichen thread zeile ausblenden schmal",
+  "7f8fba0567305b39": "Tickets in der Seitenleiste",
+  "3b6edb9f1abb9f82": "ticket jira linear issue vorgang badge abzeichen thread zeile ausblenden schmal",
   "743dda5e37bdd614": "beta ordner projektbaum klassische seitenleiste",
   "43eeee8c6cc810b8": "beta schlichte seitenleiste ordner zeilen mehrzeilig branch pull request details",
   "87826b0c9c56666e": "tool-aufrufe ausblenden befehle bearbeitungen suchen arbeitsprotokoll aktivität ruhiger chat zen nur endgültige antworten",
@@ -21426,6 +21514,8 @@
   "7d8c4fc69eb08bd8": "agenten cli codex claude cursor grok fx kiro opencode antigravity google anmelden abmelden installieren abonnement instanzen authentifizierung api-schlüssel modelle konfiguration binärdatei pfad konfigurationsverzeichnis codex_home shadow home endpunkt argumente umgebungsvariablen anzeigename akzentfarbe benutzerdefiniert favorit ausgeblendet automatisch komprimieren native sitzungen import fortsetzen",
   "c7d523a8080278d1": "Nutzungsanbieter",
   "5adabd515ad931c3": "nutzungsquellen CLIProxyAPI cli proxy hub kontingent abonnement limits verwaltung schlüssel hinzufügen entfernen",
+  "8521f7e1caca7787": "Benutzerdefinierte Nutzungslimits",
+  "21ae59551957c742": "nutzung limits budget monatlich ausgaben dollar USD firma API endpunkt aufschlag kosten obergrenze",
   "9064800223f7e641": "Textgeneratoren",
   "4789486105d5b4aa": "modell api api-schlüssel openai openrouter anthropic ollama lm studio eigener endpunkt basis-url thread-titel commit-nachrichten",
   "ba742ef27be1950e": "Intervall der Zustandsprüfung",
@@ -21905,6 +21995,8 @@
     }
   ],
   "3d9a2f6b9c114039": "Anbieter",
+  "938f330bd608e0d2": "Keine verbundene Umgebung hat Anbieter, deren Nutzung ein Limit zählen kann.",
+  "b20b1fa645a42f79": "Nicht gezählt",
   "f4baf8deafbb227d": "Übersprungen",
   "f938bb483eb3d189": "startet zuletzt neu",
   "c7a96a282279387e": "T3 Code auf diesem Rechner aktualisieren",
@@ -22215,6 +22307,50 @@
   "4e3651869ea68676": "Einrichtungsfortschritt",
   "e7bc1ae8c3cc7ad1": [["step"], ", Schritt ", ["number"], ", ", ["summary"]],
   "714f828e9d55616b": [["step"], ", Schritt ", ["number"]],
+  "040d2629a007cb34": "eine nicht verbundene Umgebung",
+  "80bf0ac1ade5bd15": ["Warte darauf, dass ", ["environment"], " die Nutzung meldet."],
+  "722473437a2d8ee0": ["Ausgaben von ", ["environment"], " fehlen, da es keine Nutzung meldet."],
+  "23a6aeaa61ab5409": [
+    "Auf ",
+    ["environment"],
+    " wird die Nutzung nicht pro Anbieter erfasst, daher fehlen seine Ausgaben."
+  ],
+  "f676d427bc10b477": [
+    ["providers"],
+    " lesen denselben Verlauf, daher zählt er nur einmal zur Summe."
+  ],
+  "62ad3f5a8ac19a3c": [
+    ["provider"],
+    " hat auf ",
+    ["environment"],
+    " keine Nutzung, die dieses Limit zählen kann."
+  ],
+  "4598b7a4aa85f203": [
+    ["provider"],
+    " teilt seinen Verlauf mit ",
+    ["others"],
+    ", daher zählt deren Nutzung mit."
+  ],
+  "2ae1b50ac19f2144": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          ["formatted"],
+          " Anfrage nutzte ein Modell ohne bekannten Preis und wird nicht gezählt."
+        ],
+        "other": [
+          ["formatted"],
+          " Anfragen nutzten Modelle ohne bekannten Preis und werden nicht gezählt."
+        ]
+      }
+    ]
+  ],
+  "12327158cc1aab07": ["von ", ["amount"]],
+  "7fdb308577a3d82b": ["Inklusive +", ["percent"], " % Aufschlag"],
+  "9eb6acc743bae286": ["Gespeichert auf ", ["environment"]],
+  "ced9e17d1efc4154": "Benutzerdefinierte Limits",
   "8d802467f2a7f93b": "Agenten-Nutzung anzeigen?",
   "7722abfa18e471c0": "T3 Code liest das systemweit von jedem Agenten. Wähle, welche Agenten du erlaubst.",
   "d0eb90f0a42166b7": "Nicht erlauben",
@@ -22399,6 +22535,22 @@
   "9e0cde6ba449c59f": "Bereit",
   "cd31d4062208981f": "Alle Anbieter",
   "8a34e6f68c332c58": "Keine Anbieter",
+  "932caadce668bc02": "Benutzerdefiniertes Limit bearbeiten",
+  "877504a7f8357038": "Benutzerdefiniertes Limit hinzufügen",
+  "e1b64b8953a4cfb2": "Firmen-API",
+  "abba0b6db5d0913f": "Limit speichern",
+  "a8fc205466c5415b": "Limit hinzufügen",
+  "6159f4d1541899c2": "Limit hinzufügen",
+  "5aa3355050cbdf97": [
+    "Zählt die bepreiste Nutzung der gewählten Anbieter ab 00:00 UTC am 1. jedes Monats. Gespeichert auf ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "; Anbieter in anderen Umgebungen zählen, solange sie verbunden sind."
+  ],
+  "3edea71115f69c57": "Monatliches Limit (USD)",
+  "4dfa5b4b43c3eedb": "Aufschlag (%)",
   "ad11c55af6f82c01": [
     [
       "count",
@@ -22592,6 +22744,11 @@
       }
     ]
   ],
+  "1eea211b7c1382e7": "Vorherige Woche",
+  "39d2d251b999f970": "Geplante Ausführungen",
+  "4afb2eccc76bbd37": "Diese Woche",
+  "e38a49ef68ec9c3b": "Keine Ausführungen in dieser Woche",
+  "fb2b29d37efef150": "Weitere Aufgaben",
   "6e273cbecdaed47a": [["count"], " warten auf dich"],
   "eea200a1bede92b3": [["count"], " wartend"],
   "417e75621733422e": [["count"], " beantwortet"],
@@ -22960,6 +23117,26 @@
     },
     "."
   ],
+  "b52ed375254e7ad2": "Pull Requests in der Seitenleiste zurücksetzen",
+  "ac796afee2cc120e": "Zeigt den Pull Request eines Threads in seiner Zeile in der Seitenleiste.",
+  "0b410ffea3048853": "Tickets in der Seitenleiste zurücksetzen",
+  "8d68cc80004f606b": "Zeigt die verknüpften Tickets eines Threads in seiner Zeile in der Seitenleiste.",
+  "9abd7292197deee9": ["Ticket ", ["key"]],
+  "31bb77e65b85fcb3": "Füge die http(s)-URL des Tickets ein.",
+  "36e2917daba0c99e": "Gib die Ticket-ID ein; sie lässt sich aus dieser URL nicht auslesen.",
+  "78d113f2761938da": "Das Ticket konnte nicht verknüpft werden.",
+  "11feb27dc31338c4": "Die Verknüpfung des Tickets konnte nicht aufgehoben werden.",
+  "f35dbbc8491d0bd1": "Thread-Tickets",
+  "7d1fabb347b6637d": "Ticket verknüpfen",
+  "36b1498be73634b9": ["Verknüpfung von ", ["key"], " aufheben"],
+  "117006c3e51276a1": "Ticket-URL",
+  "a0ac72a96f85e96e": ["Ticket-ID, z. B. ", ["example"]],
+  "711e661c80338a9c": "Ticket-ID",
+  "50b2fd7b27817223": "Verknüpfen",
+  "a822b98016c89f19": "Verknüpfe ein Ticket aus einem Issue-Tracker über seine URL. T3 Code kontaktiert den Tracker nie.",
+  "91eb3460c7250634": "Thread-Tickets verwalten",
+  "8b1e8d89be57f4b4": "Ticket mit Thread verknüpfen",
+  "42be1be4bb431c33": "Ticket-Link kann nicht geöffnet werden",
   "7196a691b6f6f9c1": [
     "Anfrage an die primäre Umgebung während ",
     ["operation"],
@@ -23798,8 +23975,21 @@
   "a0a40e4f3b7652dd": [["label"], ": Einträge"],
   "6bfbb7478e35f0f6": "Wörterbuch",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" über ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " über ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Die Skill-Anweisungen konnten nicht eingefügt werden. Wähle eine vollständige, lesbare lokale Skill-Datei.",
   "c626556267b04869": "Das Diktat wurde nicht gesendet. Sichere oder entferne die Schlüssel im ursprünglichen Entwurf und sende ihn erneut.",
@@ -23823,11 +24013,21 @@
     " in den Versionskontrolle-Einstellungen."
   ],
   "a21254b9f28477f8": [["label"], " Konto für ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Standard (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Standard (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Standard",
   "9074ac3bf0bf490a": [
     "Diese Anmeldung ist nicht mehr angemeldet, daher verwendet ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " das Standardkonto."
   ],
   "4e1b110c75783939": "Überschreibung entfernen",

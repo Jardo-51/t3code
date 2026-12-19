@@ -5659,6 +5659,7 @@
   "ade9e61c4ba82bd0": "Project",
   "c58b93a7d1fc5b54": "Issue",
   "bbb46141e6b2842e": "ID or link",
+  "47236cd982637ec6": "Ticket",
   "b6696b946a92478c": [["name"], " (setup, on settle)"],
   "28876a1af0f91aaf": [["name"], " (setup)"],
   "88cabe9d3d76aa3c": [["name"], " (on settle)"],
@@ -8263,7 +8264,11 @@
           [
             "term",
             "select",
-            { "cr": "change request", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "change request",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8272,7 +8277,11 @@
           [
             "term",
             "select",
-            { "cr": "change requests", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "change requests",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -8617,6 +8626,23 @@
   "95f022c48452dc26": "Unknown IndexedDB remove error",
   "209af684ae725118": "Unknown IndexedDB cursor error",
   "3d972ff4e82a7a4a": "Desktop secure storage is unavailable in this system context.",
+  "1ab5b17780ddd81b": "Tag",
+  "7e836a88206ce352": "Branch",
+  "66d2befee975651a": "Detached checkout",
+  "f8c75c5b0697a580": "Build source",
+  "78b61dd93dfb3fe2": "Built",
+  "9cbdd2794c1f6d89": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " with uncommitted changes"
+  ],
   "fc37d0dc21caa8aa": [
     "Settled ",
     [
@@ -13418,7 +13444,17 @@
   "ec4bf0bce12d6b9c": "Linking...",
   "3e42814d5a07cf27": "Link",
   "2fa87a620c5db1e0": "Link pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " wants to merge into ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " wants to merge into ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Could not save maintainer access",
   "0132728080519974": [
     "Failed to copy ",
@@ -15098,7 +15134,14 @@
   "90084d8fffa782d8": "Linked by you",
   "d7ed527e069220cf": "Created from this thread",
   "8f6d43742110dd63": "Linked by the agent",
-  "a3d03da7c8b9912e": ["linked", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "linked",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Found in the stack",
   "edd5611a96a67013": "Dismissed",
   "3d6039f3e56f6448": "Waiting for host state",
@@ -15130,10 +15173,24 @@
   "5f029a6440de2840": "Linked items unavailable",
   "f4c3f09d10b451b3": "The thread's environment is not available.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " linked"], "other": [["count"], " linked"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " linked"],
+        "other": [["count"], " linked"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " open"], "other": [["count"], " open"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " open"],
+        "other": [["count"], " open"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Watching: the agent wakes when checks finish, someone comments, or the branch conflicts",
   "15a560968264b0ed": "Open",
@@ -15824,7 +15881,16 @@
   "e05df18a60c4310e": "Shared policy",
   "1a242d5421628927": "Controls whether background work may run after a subscribed interval fires.",
   "77fdf9a4e5c0285d": "Refresh remote branch status in the background.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "second", "other": "seconds" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "second",
+        "other": "seconds"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Provider health interval",
   "bae66b38e31db722": "Refresh provider availability, versions, and auth state. Model catalog updates follow Provider update checks.",
   "4105164e21ea3baf": "Host power monitor",
@@ -17215,6 +17281,10 @@
   "9eae463720500113": "Stored on the server.",
   "b6e27ab2537ef874": "Create one",
   "6d8e4ebc889bace9": "Add account",
+  "fac972ef1262fb93": "No custom limits.",
+  "8d896671b514c8f9": "Track a monthly spending limit, such as a corporate API budget, on the Limits tab of the Usage page.",
+  "9ebcf2050fd7a404": [["amount"], " a month"],
+  "4964ab5acc987963": ["+", ["percent"], "% markup"],
   "efcff280a5c896b4": "Clear all conditions",
   "f9acaf4dcbd2ad74": "Remove condition",
   "5e4f65d543e41b85": "Remove group and its conditions",
@@ -18496,6 +18566,8 @@
   "ffd3cdd328e21c9d": "Copy",
   "8693499e957364d1": "Get more tunnels",
   "903d91cbbe864b52": "No saved remote environments",
+  "e75152b0dcd02d3e": "Previous day",
+  "5137a60a56319578": "Next day",
   "b7ea7dfbb8ca647c": "Su",
   "eaa3e59bdbab5a0c": "Mo",
   "e18b319fd0e2ab91": "Tu",
@@ -18528,6 +18600,7 @@
   "3fd00c81db91d7e3": ["Remove filter ", ["number"]],
   "0b55e124bf2b5da8": ["Filter ", ["number"], " test"],
   "19b2368587d9f9dc": ["Filter ", ["number"], " value"],
+  "633cf3defbeb0e7b": "Task view",
   "73bdcde8e15c5551": "Unavailable selection",
   "6127c8cf5b30f592": "Task unavailable",
   "3061e50bc3dcb4ed": "This task was deleted or belongs to a different project. Check your project filter.",
@@ -18608,6 +18681,8 @@
   "20ff7cde5d7004c3": "Enter an interval of at least one minute.",
   "5e234c337a1af33b": "Once is not available here",
   "5c0fceefa6b12b2c": "This environment runs an older T3 Code. Update it to schedule a one-time task, or pick another schedule.",
+  "31bcf03b79fef6ff": "Cron is not available here",
+  "b67e730f6c34ace2": "This environment runs an older T3 Code. Update it to schedule a cron task, or pick another schedule.",
   "99799e968e7056d2": "Checkout path is required",
   "cab08d42617e77cc": "Enter the path of the checkout to run in.",
   "e9cb2528597b7ea5": "Could not save scheduled task",
@@ -18666,6 +18741,18 @@
   "732147fca729ea83": "Create task",
   "5baf27d764acc26d": "Run only when every filter matches. Other requests are logged as filtered. Separate “is one of” values with commas; a value can't contain a comma.",
   "1abe7fdace9bed26": "Add filter",
+  "316f12ddbabba34e": "Expression",
+  "8999d6b440d32f4d": "Minute, hour, day of month, month, weekday, in the environment's time zone.",
+  "1677ae591a59ae49": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    "runs every 30 minutes from 9:00 to 16:30 on weekdays."
+  ],
+  "dc6de46021f4f9ec": "List",
+  "6cc3b9c5369465d4": "Calendar",
   "ce5c81a41b72193a": "New task",
   "58d9625d53534eab": "No environments available",
   "5a8eb023f363e0d8": "Connect an environment to manage scheduled tasks.",
@@ -18706,6 +18793,7 @@
   "ce1b005dfc83db03": "At a time",
   "dac46f3c9d007f8b": "Once",
   "3a851981dc1fdfc4": "Every interval",
+  "dc797371956718d8": "Cron",
   "dff69f5877b71ab0": "On webhook",
   "0d15db4c81851479": "Requests with the same key run only once within 7 days.",
   "a844a27ea5562bea": "Coalescing runs the latest payload once when the window from the first delivery closes. Empty keys run normally.",
@@ -18770,6 +18858,8 @@
     },
     "?"
   ],
+  "5b9348f7cb5312d5": "The limit leaves the Limits view. Usage history is not affected.",
+  "9f7742788fd9138d": "Remove limit",
   "0d5b3b39f92c04e4": "Remove provider",
   "7702fc857b2ebb7c": [
     "Nothing reads from ",
@@ -20876,6 +20966,8 @@
   "2b216db27a077978": ["Once, ", ["time"]],
   "40373ae98a848e74": ["Every ", ["minutes"], " min"],
   "e072db7a156409f6": ["Every ", ["seconds"], " sec"],
+  "ad885e061b84a9aa": ["Cron ", ["expression"]],
+  "12fb576e83e7cddd": ["Cron ", ["expression"], " ", ["zone"]],
   "6b3d4217064fa954": ["Daily at ", ["time"]],
   "362df710a2391084": ["Daily at ", ["time"], " ", ["zone"]],
   "9b383f94f8f2773c": ["Weekdays at ", ["time"]],
@@ -20883,6 +20975,7 @@
   "d233ff3336e524e0": [["days"], " at ", ["time"]],
   "40a6e4f62efd2581": [["days"], " at ", ["time"], " ", ["zone"]],
   "cfc0a563a750ab00": "Invalid run time",
+  "5f7ca59ac6359398": "Invalid cron expression",
   "8717a38de691b3cc": "Pick a date and time.",
   "445228987d55156c": "That time does not exist in your time zone.",
   "d06cdbf2d15062e4": "Pick a time.",
@@ -20991,6 +21084,10 @@
   "79cc709a153be9b7": "usage quota rate limit reset wake recover continue",
   "97159b8f9c3349a4": "usage quota rate limit reset recover continue",
   "cac7d70a0cd22347": "hide fold running monitoring threads inbox sidebar shelf",
+  "dcb7a67b207aa6e9": "Pull requests in sidebar",
+  "191b37fe3604b37c": "pr badge thread row hide narrow",
+  "7f8fba0567305b39": "Tickets in sidebar",
+  "3b6edb9f1abb9f82": "ticket jira linear issue badge thread row hide narrow",
   "743dda5e37bdd614": "beta folders project tree classic sidebar",
   "43eeee8c6cc810b8": "beta boring sidebar folder rows multiline branch pull request details",
   "87826b0c9c56666e": "hide tool calls commands edits searches work log activity quiet chat zen final answers only",
@@ -21084,6 +21181,8 @@
   "7d8c4fc69eb08bd8": "agents cli codex claude cursor grok fx kiro opencode antigravity google sign in sign out install subscription instances authentication api key models configuration binary path config directory codex_home shadow home endpoint arguments environment variables display name accent color custom favorite hidden auto compact native sessions import resume",
   "c7d523a8080278d1": "Usage providers",
   "5adabd515ad931c3": "usage sources CLIProxyAPI CLI proxy hub quota subscription limits management key add remove",
+  "8521f7e1caca7787": "Custom usage limits",
+  "21ae59551957c742": "usage limits budget monthly spend dollars USD corporate API endpoint markup cost cap",
   "9064800223f7e641": "Text generators",
   "4789486105d5b4aa": "model api api key openai openrouter anthropic ollama lm studio custom endpoint base url thread titles commit messages",
   "ba742ef27be1950e": "Health check interval",
@@ -21545,6 +21644,8 @@
     }
   ],
   "3d9a2f6b9c114039": "Providers",
+  "938f330bd608e0d2": "No connected environment has providers whose usage a limit can count.",
+  "b20b1fa645a42f79": "Not counted",
   "f4baf8deafbb227d": "Skipped",
   "f938bb483eb3d189": "restarts last",
   "c7a96a282279387e": "update T3 Code on that machine",
@@ -21846,6 +21947,45 @@
   "4e3651869ea68676": "Setup progress",
   "e7bc1ae8c3cc7ad1": [["step"], ", step ", ["number"], ", ", ["summary"]],
   "714f828e9d55616b": [["step"], ", step ", ["number"]],
+  "040d2629a007cb34": "an environment that is not connected",
+  "80bf0ac1ade5bd15": ["Waiting for ", ["environment"], " to report usage."],
+  "722473437a2d8ee0": [
+    "Spend from ",
+    ["environment"],
+    " is missing, as it is not reporting usage."
+  ],
+  "23a6aeaa61ab5409": [
+    "Usage isn't tracked per provider on ",
+    ["environment"],
+    ", so its spend is missing."
+  ],
+  "f676d427bc10b477": [["providers"], " read one history, so it counts once towards the total."],
+  "62ad3f5a8ac19a3c": [
+    ["provider"],
+    " has no usage this limit can count on ",
+    ["environment"],
+    "."
+  ],
+  "4598b7a4aa85f203": [
+    ["provider"],
+    " shares its history with ",
+    ["others"],
+    ", so their usage counts too."
+  ],
+  "2ae1b50ac19f2144": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["formatted"], " request used a model without a known price and is not counted."],
+        "other": [["formatted"], " requests used models without a known price and are not counted."]
+      }
+    ]
+  ],
+  "12327158cc1aab07": ["of ", ["amount"]],
+  "7fdb308577a3d82b": ["Includes +", ["percent"], "% markup"],
+  "9eb6acc743bae286": ["Saved on ", ["environment"]],
+  "ced9e17d1efc4154": "Custom limits",
   "8d802467f2a7f93b": "Show agent usage?",
   "7722abfa18e471c0": "T3 Code reads these from each agent, system-wide. Pick which agents to allow.",
   "d0eb90f0a42166b7": "Don't allow",
@@ -22030,6 +22170,22 @@
   "9e0cde6ba449c59f": "Ready",
   "cd31d4062208981f": "All providers",
   "8a34e6f68c332c58": "No providers",
+  "932caadce668bc02": "Edit custom limit",
+  "877504a7f8357038": "Add a custom limit",
+  "e1b64b8953a4cfb2": "Corporate API",
+  "abba0b6db5d0913f": "Save limit",
+  "a8fc205466c5415b": "Add limit",
+  "6159f4d1541899c2": "Add limit",
+  "5aa3355050cbdf97": [
+    "Counts the priced usage of the chosen providers from 00:00 UTC on the 1st of each month. Saved on ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "; providers on other environments count while they are connected."
+  ],
+  "3edea71115f69c57": "Monthly limit (USD)",
+  "4dfa5b4b43c3eedb": "Markup (%)",
   "ad11c55af6f82c01": [
     [
       "count",
@@ -22220,6 +22376,11 @@
       }
     ]
   ],
+  "1eea211b7c1382e7": "Previous week",
+  "39d2d251b999f970": "Scheduled runs",
+  "4afb2eccc76bbd37": "This week",
+  "e38a49ef68ec9c3b": "No runs this week",
+  "fb2b29d37efef150": "Other tasks",
   "6e273cbecdaed47a": [["count"], " waiting on you"],
   "eea200a1bede92b3": [["count"], " waiting"],
   "417e75621733422e": [["count"], " answered"],
@@ -22585,6 +22746,26 @@
     },
     "."
   ],
+  "b52ed375254e7ad2": "Reset pull requests in sidebar to default",
+  "ac796afee2cc120e": "Show a thread's pull request on its sidebar row.",
+  "0b410ffea3048853": "Reset tickets in sidebar to default",
+  "8d68cc80004f606b": "Show a thread's linked tickets on its sidebar row.",
+  "9abd7292197deee9": ["Ticket ", ["key"]],
+  "31bb77e65b85fcb3": "Paste the ticket's http(s) URL.",
+  "36e2917daba0c99e": "Enter the ticket ID; it cannot be read from this URL.",
+  "78d113f2761938da": "Could not link the ticket.",
+  "11feb27dc31338c4": "Could not unlink the ticket.",
+  "f35dbbc8491d0bd1": "Thread tickets",
+  "7d1fabb347b6637d": "Link ticket",
+  "36b1498be73634b9": ["Unlink ", ["key"]],
+  "117006c3e51276a1": "Ticket URL",
+  "a0ac72a96f85e96e": ["Ticket ID, such as ", ["example"]],
+  "711e661c80338a9c": "Ticket ID",
+  "50b2fd7b27817223": "Link",
+  "a822b98016c89f19": "Link an issue-tracker ticket by its URL. T3 Code never contacts the tracker.",
+  "91eb3460c7250634": "Manage thread tickets",
+  "8b1e8d89be57f4b4": "Link ticket to thread",
+  "42be1be4bb431c33": "Unable to open ticket link",
   "7196a691b6f6f9c1": [
     "Primary environment request failed during ",
     ["operation"],
@@ -23419,8 +23600,23 @@
   "a0a40e4f3b7652dd": [["label"], " entries"],
   "6bfbb7478e35f0f6": "dictionary",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" ", "via", " ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " ",
+        "via",
+        " ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Couldn't insert skill instructions. Choose a complete, readable local skill file.",
   "c626556267b04869": "Dictation wasn’t sent. Secure or remove the keys in the original draft, then send again.",
@@ -23444,11 +23640,21 @@
     " owner in Source control settings."
   ],
   "a21254b9f28477f8": [["label"], " account for ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Default (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Default (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Default",
   "9074ac3bf0bf490a": [
     "This login is no longer signed in, so ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " uses the default account."
   ],
   "4e1b110c75783939": "Clear override",

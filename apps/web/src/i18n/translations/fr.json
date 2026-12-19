@@ -5787,6 +5787,7 @@
   "ade9e61c4ba82bd0": "Projet",
   "c58b93a7d1fc5b54": "Ticket",
   "bbb46141e6b2842e": "ID ou lien",
+  "47236cd982637ec6": "Ticket",
   "b6696b946a92478c": [["name"], " (configuration, à la clôture)"],
   "28876a1af0f91aaf": [["name"], " (configuration)"],
   "88cabe9d3d76aa3c": [["name"], " (à la clôture)"],
@@ -8449,7 +8450,11 @@
           [
             "term",
             "select",
-            { "cr": "demande de modification", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "demande de modification",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8458,7 +8463,11 @@
           [
             "term",
             "select",
-            { "cr": "demandes de modification", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "demandes de modification",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -8817,6 +8826,23 @@
   "95f022c48452dc26": "Erreur de suppression IndexedDB inconnue",
   "209af684ae725118": "Erreur de curseur IndexedDB inconnue",
   "3d972ff4e82a7a4a": "Le stockage sécurisé de l’app desktop n’est pas disponible dans ce contexte système.",
+  "1ab5b17780ddd81b": "Tag",
+  "7e836a88206ce352": "Branche",
+  "66d2befee975651a": "Checkout détaché",
+  "f8c75c5b0697a580": "Source du build",
+  "78b61dd93dfb3fe2": "Compilé",
+  "9cbdd2794c1f6d89": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " avec des modifications non commitées"
+  ],
   "fc37d0dc21caa8aa": [
     [
       "count",
@@ -13705,7 +13731,17 @@
   "ec4bf0bce12d6b9c": "Association...",
   "3e42814d5a07cf27": "Associer",
   "2fa87a620c5db1e0": "Associer une pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " veut fusionner dans ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " veut fusionner dans ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Impossible d’enregistrer l’accès des mainteneurs",
   "0132728080519974": [
     "Impossible de copier le lien de la ",
@@ -15364,7 +15400,14 @@
   "90084d8fffa782d8": "Associée par vous",
   "d7ed527e069220cf": "Créée depuis ce fil",
   "8f6d43742110dd63": "Associée par l’agent",
-  "a3d03da7c8b9912e": ["associée", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "associée",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Trouvée dans la pile",
   "edd5611a96a67013": "Écartée",
   "3d6039f3e56f6448": "En attente de l’état de l’hôte",
@@ -15397,10 +15440,24 @@
   "5f029a6440de2840": "Éléments associés indisponibles",
   "f4c3f09d10b451b3": "L’environnement du fil n’est pas disponible.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " associée"], "other": [["count"], " associées"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " associée"],
+        "other": [["count"], " associées"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " ouverte"], "other": [["count"], " ouvertes"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " ouverte"],
+        "other": [["count"], " ouvertes"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Surveillance : l’agent se réveille quand les checks se terminent, que quelqu’un commente ou que la branche entre en conflit",
   "15a560968264b0ed": "Ouvrir",
@@ -16096,7 +16153,16 @@
   "e05df18a60c4310e": "Politique partagée",
   "1a242d5421628927": "Détermine si le travail en arrière-plan peut s’exécuter après le déclenchement d’un intervalle abonné.",
   "77fdf9a4e5c0285d": "Actualiser l’état des branches distantes en arrière-plan.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "seconde", "other": "secondes" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "seconde",
+        "other": "secondes"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervalle de santé des fournisseurs",
   "bae66b38e31db722": "Actualise la disponibilité, les versions et l’état d’authentification des fournisseurs. Les mises à jour du catalogue de modèles suivent les vérifications de mise à jour des fournisseurs.",
   "4105164e21ea3baf": "Moniteur d’alimentation de l’hôte",
@@ -17507,6 +17573,10 @@
   "9eae463720500113": "Stocké sur le serveur.",
   "b6e27ab2537ef874": "En créer un",
   "6d8e4ebc889bace9": "Ajouter un compte",
+  "fac972ef1262fb93": "Aucune limite personnalisée.",
+  "8d896671b514c8f9": "Suivez une limite de dépenses mensuelle, comme un budget API d’entreprise, dans l’onglet Limites de la page Utilisation.",
+  "9ebcf2050fd7a404": [["amount"], " par mois"],
+  "4964ab5acc987963": ["+", ["percent"], " % de majoration"],
   "efcff280a5c896b4": "Effacer toutes les conditions",
   "f9acaf4dcbd2ad74": "Supprimer la condition",
   "5e4f65d543e41b85": "Supprimer le groupe et ses conditions",
@@ -18820,6 +18890,8 @@
   "ffd3cdd328e21c9d": "Copier",
   "8693499e957364d1": "Obtenir plus de tunnels",
   "903d91cbbe864b52": "Aucun environnement distant enregistré",
+  "e75152b0dcd02d3e": "Jour précédent",
+  "5137a60a56319578": "Jour suivant",
   "b7ea7dfbb8ca647c": "Di",
   "eaa3e59bdbab5a0c": "Lu",
   "e18b319fd0e2ab91": "Ma",
@@ -18852,6 +18924,7 @@
   "3fd00c81db91d7e3": ["Supprimer le filtre ", ["number"]],
   "0b55e124bf2b5da8": ["Test du filtre ", ["number"]],
   "19b2368587d9f9dc": ["Valeur du filtre ", ["number"]],
+  "633cf3defbeb0e7b": "Affichage des tâches",
   "73bdcde8e15c5551": "Sélection indisponible",
   "6127c8cf5b30f592": "Tâche indisponible",
   "3061e50bc3dcb4ed": "Cette tâche a été supprimée ou appartient à un autre projet. Vérifiez votre filtre de projet.",
@@ -18932,6 +19005,8 @@
   "20ff7cde5d7004c3": "Saisissez un intervalle d’au moins une minute.",
   "5e234c337a1af33b": "Une fois n’est pas disponible ici",
   "5c0fceefa6b12b2c": "Cet environnement exécute une ancienne version de T3 Code. Mettez-le à jour pour planifier une tâche ponctuelle, ou choisissez une autre planification.",
+  "31bcf03b79fef6ff": "Cron n'est pas disponible ici",
+  "b67e730f6c34ace2": "Cet environnement utilise une ancienne version de T3 Code. Mettez-la à jour pour planifier une tâche cron, ou choisissez une autre planification.",
   "99799e968e7056d2": "Le chemin du checkout est requis",
   "cab08d42617e77cc": "Saisissez le chemin du checkout où exécuter la tâche.",
   "e9cb2528597b7ea5": "Impossible d’enregistrer la tâche planifiée",
@@ -18990,6 +19065,17 @@
   "732147fca729ea83": "Créer la tâche",
   "5baf27d764acc26d": "N’exécute que si tous les filtres correspondent. Les autres requêtes sont journalisées comme filtrées. Séparez les valeurs « fait partie de » par des virgules ; une valeur ne peut pas contenir de virgule.",
   "1abe7fdace9bed26": "Ajouter un filtre",
+  "316f12ddbabba34e": "Expression",
+  "8999d6b440d32f4d": "Minute, heure, jour du mois, mois, jour de la semaine, dans le fuseau horaire de l'environnement.",
+  "1677ae591a59ae49": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " s'exécute toutes les 30 minutes de 9:00 à 16:30, du lundi au vendredi."
+  ],
+  "dc6de46021f4f9ec": "Liste",
+  "6cc3b9c5369465d4": "Calendrier",
   "ce5c81a41b72193a": "Nouvelle tâche",
   "58d9625d53534eab": "Aucun environnement disponible",
   "5a8eb023f363e0d8": "Connectez un environnement pour gérer les tâches planifiées.",
@@ -19030,6 +19116,7 @@
   "ce1b005dfc83db03": "À une heure",
   "dac46f3c9d007f8b": "Une fois",
   "3a851981dc1fdfc4": "À intervalle",
+  "dc797371956718d8": "Cron",
   "dff69f5877b71ab0": "Sur webhook",
   "0d15db4c81851479": "Les requêtes avec la même clé ne s’exécutent qu’une fois en 7 jours.",
   "a844a27ea5562bea": "Le regroupement exécute une fois la dernière charge utile quand la fenêtre ouverte par la première livraison se ferme. Les clés vides s’exécutent normalement.",
@@ -19094,6 +19181,8 @@
     },
     " ?"
   ],
+  "5b9348f7cb5312d5": "La limite quitte la vue Limites. L’historique d’utilisation n’est pas affecté.",
+  "9f7742788fd9138d": "Supprimer la limite",
   "0d5b3b39f92c04e4": "Supprimer le fournisseur",
   "7702fc857b2ebb7c": [
     "Rien ne lit depuis ",
@@ -21252,6 +21341,8 @@
   "2b216db27a077978": ["Une fois, ", ["time"]],
   "40373ae98a848e74": ["Toutes les ", ["minutes"], " min"],
   "e072db7a156409f6": ["Toutes les ", ["seconds"], " s"],
+  "ad885e061b84a9aa": ["Cron ", ["expression"]],
+  "12fb576e83e7cddd": ["Cron ", ["expression"], " ", ["zone"]],
   "6b3d4217064fa954": ["Tous les jours à ", ["time"]],
   "362df710a2391084": ["Tous les jours à ", ["time"], " ", ["zone"]],
   "9b383f94f8f2773c": ["En semaine à ", ["time"]],
@@ -21259,6 +21350,7 @@
   "d233ff3336e524e0": [["days"], " à ", ["time"]],
   "40a6e4f62efd2581": [["days"], " à ", ["time"], " ", ["zone"]],
   "cfc0a563a750ab00": "Heure d’exécution non valide",
+  "5f7ca59ac6359398": "Expression cron invalide",
   "8717a38de691b3cc": "Choisissez une date et une heure.",
   "445228987d55156c": "Cette heure n’existe pas dans votre fuseau horaire.",
   "d06cdbf2d15062e4": "Choisissez une heure.",
@@ -21371,6 +21463,10 @@
   "79cc709a153be9b7": "utilisation quota limite de débit réinitialisation réveil récupérer continuer",
   "97159b8f9c3349a4": "utilisation quota limite de débit réinitialisation récupérer continuer",
   "cac7d70a0cd22347": "masquer regrouper en cours surveillance fils boîte de réception barre latérale étagère",
+  "dcb7a67b207aa6e9": "Pull requests dans la barre latérale",
+  "191b37fe3604b37c": "pr pull request badge pastille fil ligne masquer étroit",
+  "7f8fba0567305b39": "Tickets dans la barre latérale",
+  "3b6edb9f1abb9f82": "ticket jira linear issue badge pastille fil ligne masquer étroit",
   "743dda5e37bdd614": "bêta dossiers arborescence de projets barre latérale classique",
   "43eeee8c6cc810b8": "bêta barre latérale classique lignes de dossier multiligne branche détails pull request",
   "87826b0c9c56666e": "masquer appels d’outils commandes modifications recherches journal de travail activité discussion silencieuse zen réponses finales uniquement",
@@ -21464,6 +21560,8 @@
   "7d8c4fc69eb08bd8": "agents cli codex claude cursor grok fx kiro opencode antigravity google se connecter se déconnecter installer abonnement instances authentification clé d’api modèles configuration chemin du binaire répertoire de configuration codex_home home fantôme point de terminaison arguments variables d’environnement nom d’affichage couleur d’accent personnalisé favori masqué compactage auto sessions natives importer reprendre",
   "c7d523a8080278d1": "Fournisseurs d’utilisation",
   "5adabd515ad931c3": "sources d’utilisation CLIProxyAPI proxy CLI hub quota abonnement limites clé de gestion ajouter supprimer",
+  "8521f7e1caca7787": "Limites d’utilisation personnalisées",
+  "21ae59551957c742": "utilisation limites budget mensuel dépenses dollars USD entreprise API endpoint majoration coût plafond",
   "9064800223f7e641": "Générateurs de texte",
   "4789486105d5b4aa": "modèle api clé d’api openai openrouter anthropic ollama lm studio point de terminaison personnalisé url de base titres de fils messages de commit",
   "ba742ef27be1950e": "Intervalle de vérification de l’état",
@@ -21933,6 +22031,8 @@
     }
   ],
   "3d9a2f6b9c114039": "Fournisseurs",
+  "938f330bd608e0d2": "Aucun environnement connecté n’a de fournisseur dont une limite peut compter l’utilisation.",
+  "b20b1fa645a42f79": "Non compté",
   "f4baf8deafbb227d": "Ignorés",
   "f938bb483eb3d189": "redémarre en dernier",
   "c7a96a282279387e": "mettez à jour T3 Code sur cette machine",
@@ -22238,6 +22338,54 @@
   "4e3651869ea68676": "Progression de la configuration",
   "e7bc1ae8c3cc7ad1": [["step"], ", étape ", ["number"], ", ", ["summary"]],
   "714f828e9d55616b": [["step"], ", étape ", ["number"]],
+  "040d2629a007cb34": "un environnement non connecté",
+  "80bf0ac1ade5bd15": ["En attente du rapport d’utilisation de ", ["environment"], "."],
+  "722473437a2d8ee0": [
+    "Les dépenses de ",
+    ["environment"],
+    " manquent, car il ne signale pas son utilisation."
+  ],
+  "23a6aeaa61ab5409": [
+    "Sur ",
+    ["environment"],
+    ", l’utilisation n’est pas suivie par fournisseur ; ses dépenses manquent donc."
+  ],
+  "f676d427bc10b477": [
+    ["providers"],
+    " lisent le même historique ; il ne compte donc qu’une fois dans le total."
+  ],
+  "62ad3f5a8ac19a3c": [
+    ["provider"],
+    " n’a aucune utilisation que cette limite peut compter sur ",
+    ["environment"],
+    "."
+  ],
+  "4598b7a4aa85f203": [
+    ["provider"],
+    " partage son historique avec ",
+    ["others"],
+    " ; leur utilisation compte donc aussi."
+  ],
+  "2ae1b50ac19f2144": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          ["formatted"],
+          " requête a utilisé un modèle sans prix connu et n’est pas comptée."
+        ],
+        "other": [
+          ["formatted"],
+          " requêtes ont utilisé des modèles sans prix connu et ne sont pas comptées."
+        ]
+      }
+    ]
+  ],
+  "12327158cc1aab07": ["sur ", ["amount"]],
+  "7fdb308577a3d82b": ["Inclut +", ["percent"], " % de majoration"],
+  "9eb6acc743bae286": ["Enregistrée sur ", ["environment"]],
+  "ced9e17d1efc4154": "Limites personnalisées",
   "8d802467f2a7f93b": "Afficher l’utilisation des agents ?",
   "7722abfa18e471c0": "T3 Code lit ces données pour chaque agent, sur tout le système. Choisissez les agents à autoriser.",
   "d0eb90f0a42166b7": "Ne pas autoriser",
@@ -22422,6 +22570,22 @@
   "9e0cde6ba449c59f": "Prêt",
   "cd31d4062208981f": "Tous les fournisseurs",
   "8a34e6f68c332c58": "Aucun fournisseur",
+  "932caadce668bc02": "Modifier la limite personnalisée",
+  "877504a7f8357038": "Ajouter une limite personnalisée",
+  "e1b64b8953a4cfb2": "API d’entreprise",
+  "abba0b6db5d0913f": "Enregistrer la limite",
+  "a8fc205466c5415b": "Ajouter une limite",
+  "6159f4d1541899c2": "Ajouter une limite",
+  "5aa3355050cbdf97": [
+    "Compte l’utilisation tarifée des fournisseurs choisis à partir de 00:00 UTC le 1er de chaque mois. Enregistrée sur ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ; les fournisseurs d’autres environnements comptent tant qu’ils sont connectés."
+  ],
+  "3edea71115f69c57": "Limite mensuelle (USD)",
+  "4dfa5b4b43c3eedb": "Majoration (%)",
   "ad11c55af6f82c01": [
     [
       "count",
@@ -22621,6 +22785,11 @@
       }
     ]
   ],
+  "1eea211b7c1382e7": "Semaine précédente",
+  "39d2d251b999f970": "Exécutions planifiées",
+  "4afb2eccc76bbd37": "Cette semaine",
+  "e38a49ef68ec9c3b": "Aucune exécution cette semaine",
+  "fb2b29d37efef150": "Autres tâches",
   "6e273cbecdaed47a": [["count"], " en attente de votre réponse"],
   "eea200a1bede92b3": [["count"], " en attente"],
   "417e75621733422e": [["count"], " répondues"],
@@ -22991,6 +23160,26 @@
     },
     "."
   ],
+  "b52ed375254e7ad2": "Réinitialiser les pull requests dans la barre latérale",
+  "ac796afee2cc120e": "Affiche la pull request d’un fil sur sa ligne dans la barre latérale.",
+  "0b410ffea3048853": "Réinitialiser les tickets dans la barre latérale",
+  "8d68cc80004f606b": "Affiche les tickets liés d’un fil sur sa ligne dans la barre latérale.",
+  "9abd7292197deee9": ["Ticket ", ["key"]],
+  "31bb77e65b85fcb3": "Collez l’URL http(s) du ticket.",
+  "36e2917daba0c99e": "Saisissez l’ID du ticket ; il ne peut pas être lu depuis cette URL.",
+  "78d113f2761938da": "Impossible de lier le ticket.",
+  "11feb27dc31338c4": "Impossible de délier le ticket.",
+  "f35dbbc8491d0bd1": "Tickets du fil",
+  "7d1fabb347b6637d": "Lier un ticket",
+  "36b1498be73634b9": ["Délier ", ["key"]],
+  "117006c3e51276a1": "URL du ticket",
+  "a0ac72a96f85e96e": ["ID du ticket, par exemple ", ["example"]],
+  "711e661c80338a9c": "ID du ticket",
+  "50b2fd7b27817223": "Lier",
+  "a822b98016c89f19": "Liez un ticket d’un outil de suivi par son URL. T3 Code ne contacte jamais l’outil de suivi.",
+  "91eb3460c7250634": "Gérer les tickets du fil",
+  "8b1e8d89be57f4b4": "Lier un ticket au fil",
+  "42be1be4bb431c33": "Impossible d’ouvrir le lien du ticket",
   "7196a691b6f6f9c1": [
     "La requête vers l’environnement principal a échoué pendant ",
     ["operation"],
@@ -23835,8 +24024,21 @@
   "a0a40e4f3b7652dd": ["Entrées du ", ["label"]],
   "6bfbb7478e35f0f6": "dictionnaire",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" via ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " via ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Impossible d'insérer les instructions de la compétence. Choisissez un fichier de compétence local complet et lisible.",
   "c626556267b04869": "La dictée n’a pas été envoyée. Sécurisez ou retirez les clés du brouillon d’origine, puis renvoyez-le.",
@@ -23860,11 +24062,21 @@
     " dans les réglages de Gestion de versions."
   ],
   "a21254b9f28477f8": ["Compte ", ["label"], " pour ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Par défaut (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Par défaut (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Par défaut",
   "9074ac3bf0bf490a": [
     "Cet identifiant n’est plus connecté, ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " utilise donc le compte par défaut."
   ],
   "4e1b110c75783939": "Supprimer le remplacement",
