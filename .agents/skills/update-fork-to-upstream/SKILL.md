@@ -160,8 +160,10 @@ check until it passes. Do not run repo-wide checks.
    them where it is available, otherwise list them as not run in the report. A fork test that fails
    because upstream changed the behaviour it relied on gets its expectation updated, not the code
    reverted.
-5. **Lint and format** the fork's `.ts`/`.tsx` files: `vp lint <files>` and `vp fmt --check <files>`.
-   This catches new upstream lint rules that fork code now breaks.
+5. **Lint and format** the fork's `.ts`/`.tsx` files: `vpr check <files>`, which checks format, lint
+   and type errors in one pass. Plain `vp lint` and `vp check` fail with an unknown `effecttsgo`
+   plugin, because only this script loads the Effect build of Oxlint. This catches new upstream lint
+   rules that fork code now breaks.
 6. **Translations**: run `vp run i18n:check`. If it fails, or step 4 took upstream's catalogs:
    1. Run `vp run i18n:generate` in `apps/web` and `apps/mobile` (and `apps/desktop` if the fork
       list includes its translations). New keys get English values in every locale.
