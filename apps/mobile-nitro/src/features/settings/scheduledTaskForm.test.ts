@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import { mFallback } from "gt-i18n";
+import { mSource } from "gt-i18n";
 
 import {
   DEFAULT_SCHEDULE,
@@ -130,7 +130,7 @@ describe("describeSchedule", () => {
       describeSchedule(
         { schedule: { type: "cron", expression: "0 9 * * 1" }, nextRunAt: null },
         undefined,
-        mFallback,
+        mSource,
         "en",
       ),
     ).toBe("Cron 0 9 * * 1");
