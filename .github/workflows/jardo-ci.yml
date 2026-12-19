@@ -1,7 +1,8 @@
 # The fork's CI. Upstream's ci.yml stays disabled on the fork because it runs on
-# Blacksmith runners and upstream's task cache. This file runs its lint, typecheck, build
-# and test jobs on GitHub-hosted runners; docs/jardo/forking-strategy.md lists what it
-# leaves out. It is fork-only, so upstream syncs never conflict with it.
+# Blacksmith runners and upstream's task cache. This file runs its lint (which also
+# type-checks), build and test jobs on GitHub-hosted runners;
+# docs/jardo/forking-strategy.md lists what it leaves out. It is fork-only, so upstream
+# syncs never conflict with it.
 name: Fork CI
 
 on:
@@ -43,10 +44,9 @@ jobs:
             exit 1
           fi
 
+      # Every job installs the whole workspace, so one of them saves the pnpm store.
       - name: Setup Vite+
         uses: ./.github/actions/setup-ci-deps
-        with:
-          save-pnpm-store: "false"
 
       - name: Cache Electron download
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -69,32 +69,15 @@ jobs:
       - name: Check generated Linear GraphQL operations
         run: vp run --filter @t3tools/issue-tracker-linear generate --check
 
+      - name: Check generated HTML preview assets
+        run: vp run html-render:generate --check
+
       - name: Check i18n catalogs
         run: vp run i18n:check
 
+      # Format, lint and type errors in one pass; only the script loads the Effect build of Oxlint.
       - name: Check
-        run: vp check
-
-  typecheck:
-    name: Typecheck
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - name: Checkout
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-        with:
-          sparse-checkout: |
-            /*
-            !/.repos/
-            !/apps/mobile/modules/t3-terminal/Vendor/**/*.a
-          sparse-checkout-cone-mode: false
-
-      # Every job installs the whole workspace, so one of them saves the pnpm store.
-      - name: Setup Vite+
-        uses: ./.github/actions/setup-ci-deps
-
-      - name: Typecheck
-        run: vp run typecheck
+        run: vpr check
 
   build:
     name: Build
@@ -291,7 +274,7 @@ jobs:
   check:
     name: Check
     if: ${{ always() }}
-    needs: [lint, typecheck, build, test, test_web, test_server]
+    needs: [lint, build, test, test_web, test_server]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

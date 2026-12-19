@@ -322,8 +322,8 @@ touched adopted code: build, run the tests, and grep for identifiers the PR intr
 Upstream's [`ci.yml`](../../.github/workflows/ci.yml) is disabled on the fork: it runs on Blacksmith
 runners and upstream's task cache, which the fork does not have. The fork's checks run in
 [`jardo-ci.yml`](../../.github/workflows/jardo-ci.yml) on GitHub-hosted runners, for pull requests
-into `custom/main` and pushes to it. It runs the commands of upstream's lint, typecheck, build and test
-jobs. It is a separate file so syncs never conflict with it, so it does not follow upstream on its own:
+into `custom/main` and pushes to it. It runs the commands of upstream's lint, build and test jobs
+(upstream's lint job also type-checks). It is a separate file so syncs never conflict with it, so it does not follow upstream on its own:
 when a sync changes those commands in `ci.yml`, mirror them there.
 
 Left out on purpose:
