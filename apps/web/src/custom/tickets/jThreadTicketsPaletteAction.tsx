@@ -5,11 +5,11 @@ import type {
   ThreadId,
 } from "@t3tools/contracts";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { msg } from "gt-react";
+import { mSource, msg } from "gt-react";
 import { TicketIcon } from "lucide-react";
 
 import { type CommandPaletteActionItem, ITEM_ICON_CLASS } from "~/components/CommandPalette.logic";
-import { m, type MessageResolver } from "~/i18n/messages";
+import type { MessageResolver } from "~/i18n/messages";
 import { openJThreadTicketsDialog } from "./JThreadTicketsDialog";
 import { supportsJThreadTickets } from "./useJThreadTickets";
 
@@ -20,7 +20,7 @@ export function jThreadTicketsPaletteAction(
     readonly jTickets?: ReadonlyArray<JThreadTicket> | undefined;
   } | null,
   capabilities: ExecutionEnvironmentCapabilities | undefined,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): CommandPaletteActionItem | null {
   if (thread === null || !supportsJThreadTickets(capabilities)) return null;
   const threadRef = scopeThreadRef(thread.environmentId, thread.id);
