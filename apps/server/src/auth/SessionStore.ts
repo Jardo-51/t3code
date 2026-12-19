@@ -435,6 +435,17 @@ export class SessionStore extends Context.Service<
     >;
     readonly verify: (token: string) => Effect.Effect<VerifiedSession, SessionCredentialError>;
     /**
+     * Reissues a live browser cookie token with a full lifetime once its expiry is `step` short of
+     * one. None when it needs no refresh yet, is not a browser cookie, or stopped being live.
+     */
+    readonly refreshBrowserSession: (
+      token: string,
+      step: Duration.Duration,
+    ) => Effect.Effect<
+      Option.Option<{ readonly token: string; readonly expiresAt: DateTime.Utc }>,
+      SessionCredentialError
+    >;
+    /**
      * Moves a live session's expiry to `expiresAt` unless it is already within `step` of it, and
      * returns the expiry it now has. None when it is revoked, expired or missing.
      */
@@ -1045,6 +1056,52 @@ const make = Effect.gen(function* () {
     },
   );
 
+  const refreshBrowserSession: SessionStore["Service"]["refreshBrowserSession"] = Effect.fn(
+    "SessionStore.refreshBrowserSession",
+  )(function* (token, step) {
+    if (devAuth?.matches(token)) return Option.none();
+    const session = yield* verify(token);
+    if (
+      session.method !== "browser-session-cookie" ||
+      session.proofKeyThumbprint !== undefined ||
+      session.peerLink === true ||
+      session.expiresAt === undefined
+    ) {
+      return Option.none();
+    }
+    const now = yield* DateTime.now;
+    const expiresAt = DateTime.add(now, { milliseconds: Duration.toMillis(DEFAULT_SESSION_TTL) });
+    const onlyIfExpiresBy = DateTime.subtract(expiresAt, { milliseconds: Duration.toMillis(step) });
+    if (DateTime.isGreaterThan(session.expiresAt, onlyIfExpiresBy)) return Option.none();
+    // The step is checked in the update, so of two requests that read the same expiry one writes.
+    const extended = yield* authSessions
+      .extend({ sessionId: session.sessionId, expiresAt, now, onlyIfExpiresBy })
+      .pipe(
+        Effect.mapError(
+          (cause) => new SessionCredentialIssueError({ sessionId: session.sessionId, cause }),
+        ),
+      );
+    if (!extended) return Option.none();
+    const refreshedToken = yield* signClaims({
+      v: 1,
+      kind: "session",
+      sid: session.sessionId,
+      sub: session.subject,
+      scopes: session.scopes,
+      method: session.method,
+      ...(session.runtimeModeCeiling ? { rtc: session.runtimeModeCeiling } : {}),
+      iat: now.epochMilliseconds,
+      exp: expiresAt.epochMilliseconds,
+    });
+    const active = yield* loadActiveSession(session.sessionId).pipe(
+      Effect.mapError(
+        (cause) => new SessionCredentialVerificationError({ sessionId: session.sessionId, cause }),
+      ),
+    );
+    if (Option.isSome(active)) yield* emitUpsert(active.value);
+    return Option.some({ token: refreshedToken, expiresAt });
+  });
+
   const encodeWsClaims = Schema.encodeEffect(Schema.fromJsonString(WebSocketClaims));
   const issueWebSocketToken: SessionStore["Service"]["issueWebSocketToken"] = Effect.fn(
     "SessionStore.issueWebSocketToken",
@@ -1345,6 +1402,7 @@ const make = Effect.gen(function* () {
     renew,
     extend,
     verify,
+    refreshBrowserSession,
     issueWebSocketToken,
     verifyWebSocketToken,
     listActive,

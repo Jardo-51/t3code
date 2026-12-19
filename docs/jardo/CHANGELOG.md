@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Sidebar ticket badges sit with the pull request badge in the **Pull request** item of upstream's customizable sidebar thread rows, so moving or hiding that item moves or hides them too. The **Pull requests in sidebar** and **Tickets in sidebar** toggles still apply.
 - The fork's UI is translated into Polish, which upstream added.
+- A browser on the server's own machine stays signed in while it is used, instead of asking for a pairing code again 30 days after pairing. Browsers on other devices still pair again every 30 days.
 
 ### Removed
 
