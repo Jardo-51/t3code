@@ -76,6 +76,7 @@ import {
   type ScheduledTaskDraft,
 } from "./scheduledTaskDraft.ts";
 import {
+  CRON_EXAMPLE_VISIBLE,
   DAYS,
   DEFAULT_CRON_EXPRESSION,
   describeSchedule,
@@ -1165,7 +1166,7 @@ function ScheduledTaskEditor(props: {
             <Caption key="cron-help" {...(cronError === null ? {} : { tone: "danger" as const })}>
               {cronError ??
                 m(
-                  msg`Minute, hour, day of month, month, weekday. ${{ example: DEFAULT_CRON_EXPRESSION }} runs every 30 minutes from 9:00 to 16:30 on weekdays.`,
+                  msg`Minute, hour, day of month, month, weekday. ${{ example: CRON_EXAMPLE_VISIBLE }} runs every 30 minutes from 9:00 to 16:30 on weekdays.`,
                 )}
             </Caption>
           </>

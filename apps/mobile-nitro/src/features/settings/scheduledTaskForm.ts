@@ -20,6 +20,11 @@ import type { MessageResolver } from "../../i18n/messages.ts";
 /** Weekdays every 30 minutes from 09:00 to 16:30, a starting point for the cron field. */
 export const DEFAULT_CRON_EXPRESSION = "*/30 9-16 * * 1-5";
 
+// Word joiners and no-break spaces keep the example on one line in a narrow caption.
+export const CRON_EXAMPLE_VISIBLE = [...DEFAULT_CRON_EXPRESSION.replaceAll(" ", "\u00a0")].join(
+  "\u2060",
+);
+
 /** apps/mobile's scheduledTaskDraft ScheduleDraft: every mode's fields, so switching modes keeps them. */
 export type ScheduleDraft = {
   readonly mode: "fixed_time" | "once" | "interval" | "cron" | "webhook";
