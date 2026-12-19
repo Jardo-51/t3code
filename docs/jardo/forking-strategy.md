@@ -336,6 +336,9 @@ Left out on purpose:
 - **`rust`:** the fork does not change the Rust crates, so upstream's CI covers them.
 - **`mobile_native_static_analysis`:** it needs a macOS runner.
 - **`release_smoke`:** it rehearses `release.yml`, which is disabled on the fork.
+- **Transfer-budget reporting** (the report and upload steps in `test_server`,
+  `Require transfer measurements` in `check`): `thread-transfer-report.yml` reads only runs of the
+  workflow named `CI`. The transfer-budget test itself still runs in the server shards.
 
 ## Separate T3 home
 
