@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Build bootstrap reads Git before an Effect runtime exists.
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-date -- Build bootstrap reads Git and the clock before an Effect runtime exists.
 import * as NodeChildProcess from "node:child_process";
 
 export interface CustomBuildInfo {
