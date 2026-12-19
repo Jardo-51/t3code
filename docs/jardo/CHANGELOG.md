@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- [#24](https://github.com/Jardo-51/t3code/issues/24) Scheduled tasks in web and desktop Settings now have a weekly calendar. Select an upcoming run to manage its task.
+- [#24](https://github.com/Jardo-51/t3code/issues/24) Scheduled tasks in web and desktop Settings can be shown as a weekly calendar instead of a list, and Settings remembers which view you used last. The week starts on the system's first day of the week and opens on today. Past runs are faded, and paused, disabled or finished tasks are grey; a task that runs more than four times an hour shows as one entry for that hour. Select a run to edit, run or delete its task.
 - [#23](https://github.com/Jardo-51/t3code/pull/23) Scheduled tasks can run on a five-field cron expression (e.g. every 30 minutes during business hours on weekdays), read in the environment's local time (adopted upstream PR [#32964](https://github.com/pingdotgg/t3code/pull/32964)).
 
 ### Changed
