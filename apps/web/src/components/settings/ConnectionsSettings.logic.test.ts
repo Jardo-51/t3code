@@ -4,6 +4,7 @@ import type { ServerClientSessionRecord } from "~/environments/primary";
 import {
   isServerNetworkAccessible,
   resolveCurrentOriginPairingUrl,
+  resolveServerPairingEndpoints,
   resolveLocalVersionStatusLabel,
   selectQrEndpointOption,
   sortDesktopClientSessions,
@@ -47,6 +48,27 @@ describe("resolveCurrentOriginPairingUrl", () => {
     ["https://host.example.ts.net/settings", "https://host.example.ts.net/pair#token=abc"],
   ])("from %s", (href, expected) => {
     expect(resolveCurrentOriginPairingUrl("abc", href)).toBe(expected);
+  });
+});
+
+describe("resolveServerPairingEndpoints", () => {
+  const directEndpoints = [
+    { kind: "tailnet", httpBaseUrl: "http://100.84.12.7:3773/" },
+    { kind: "lan", httpBaseUrl: "http://192.168.1.42:3773/" },
+  ] as const;
+
+  it.each([
+    { href: "http://localhost:3773/settings", servedByEnvironment: true, count: 2 },
+    { href: "http://192.168.1.42:3773/settings", servedByEnvironment: true, count: 0 },
+    { href: "http://192.168.1.42:3773/settings", servedByEnvironment: false, count: 2 },
+  ])("$href served=$servedByEnvironment", ({ href, servedByEnvironment, count }) => {
+    const endpoints = resolveServerPairingEndpoints({
+      directEndpoints,
+      servedByEnvironment,
+      currentHref: href,
+    });
+    expect(endpoints).toHaveLength(count);
+    if (count > 0) expect(endpoints[0]?.reachability).toBe("lan");
   });
 });
 
