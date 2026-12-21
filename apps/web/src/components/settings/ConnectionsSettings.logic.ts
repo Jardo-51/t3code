@@ -492,8 +492,10 @@ export function resolveCurrentOriginPairingUrl(
 }
 
 /**
- * A browser cannot see the host's network, so when the page's own URL is no use to another
- * device (loopback, or another environment's page) it pairs through the server's addresses.
+ * Only the desktop app can read its own backend's network, so when the page's own URL is no use
+ * to another device (loopback, or another environment's page), pairing uses the server's addresses.
+ * These are unverified hints: for an environment reached over relay or from another network,
+ * they may name a network the scanning device cannot reach.
  */
 export function resolveServerPairingEndpoints(
   input: {
