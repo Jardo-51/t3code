@@ -139,6 +139,7 @@ import {
   sortDesktopClientSessions,
   toDesktopPairingLinkRecord,
   toDesktopClientSessionRecord,
+  resolveServerPairingEndpoints,
   selectPairingEndpoint,
   isServerNetworkAccessible,
   isTailscaleHttpsEndpoint,
@@ -878,6 +879,15 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
   const defaultDesktopAdvertisedEndpointKey = defaultDesktopAdvertisedEndpoint
     ? endpointDefaultPreferenceKey(defaultDesktopAdvertisedEndpoint)
     : null;
+  const serverPairingEndpoints = desktopBridge
+    ? []
+    : resolveServerPairingEndpoints(
+        {
+          directEndpoints: accessEnvironment?.serverConfig?.directEndpoints,
+          servedByEnvironment: isPrimaryAccess,
+        },
+        m,
+      );
   const handleSetDefaultAdvertisedEndpoint = (endpoint: AdvertisedEndpoint) => {
     setDefaultAdvertisedEndpointKey(endpointDefaultPreferenceKey(endpoint));
   };
@@ -1193,8 +1203,8 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
     <PairingClientsList
       servedByEnvironment={isPrimaryAccess}
       endpointUrl={desktopServerExposureState?.endpointUrl}
-      endpoints={visibleDesktopAdvertisedEndpoints}
-      defaultEndpointKey={defaultDesktopAdvertisedEndpointKey}
+      endpoints={desktopBridge ? visibleDesktopAdvertisedEndpoints : serverPairingEndpoints}
+      defaultEndpointKey={desktopBridge ? defaultDesktopAdvertisedEndpointKey : null}
       isLoading={isLoadingDesktopAccessManagement}
       pairingLinks={pairingLinks}
       createdPairingCredentials={createdPairingCredentials}

@@ -4,6 +4,7 @@ import type { TimestampFormat } from "@t3tools/contracts/settings";
 import { mSource, msg, plural, part as gtPart } from "gt-react";
 
 import { resolveDesktopPairingUrl, resolveHostedPairingUrl } from "./pairingUrls";
+import { createAdvertisedEndpoint } from "@t3tools/shared/advertisedEndpoint";
 import { getPairingTokenFromUrl, setPairingTokenOnUrl } from "@t3tools/shared/remote";
 import { readHostedPairingRequest } from "../../hostedPairing";
 import type { MessageResolver } from "../../i18n/messages";
@@ -471,10 +472,7 @@ export function resolveAdvertisedEndpointPairingUrl(
   return resolveDesktopPairingUrl(endpoint.httpBaseUrl, credential);
 }
 
-export function resolveCurrentOriginPairingUrl(
-  credential: string,
-  currentHref: string = window.location.href,
-): string | null {
+function resolveShareablePairPageUrl(currentHref: string): URL | null {
   const url = new URL("/pair", currentHref);
   // The packaged desktop window loads from t3code://app, which no other device can open.
   if ((url.protocol !== "http:" && url.protocol !== "https:") || isLoopbackHostname(url.hostname)) {
@@ -482,7 +480,54 @@ export function resolveCurrentOriginPairingUrl(
   }
   // Every `.localhost` name resolves to loopback (RFC 6761), so it names the scanning device.
   if (/(?:^|\.)localhost\.?$/u.test(url.hostname)) return null;
-  return setPairingTokenOnUrl(url, credential).toString();
+  return url;
+}
+
+export function resolveCurrentOriginPairingUrl(
+  credential: string,
+  currentHref: string = window.location.href,
+): string | null {
+  const url = resolveShareablePairPageUrl(currentHref);
+  return url ? setPairingTokenOnUrl(url, credential).toString() : null;
+}
+
+/**
+ * A browser cannot see the host's network, so when the page's own URL is no use to another
+ * device (loopback, or another environment's page) it pairs through the server's addresses.
+ */
+export function resolveServerPairingEndpoints(
+  input: {
+    readonly directEndpoints: ReadonlyArray<ServerDirectEndpoint> | undefined;
+    readonly servedByEnvironment: boolean;
+    readonly currentHref?: string;
+  },
+  resolve: MessageResolver = mSource,
+): ReadonlyArray<AdvertisedEndpoint> {
+  if (
+    input.servedByEnvironment &&
+    resolveShareablePairPageUrl(input.currentHref ?? window.location.href)
+  ) {
+    return [];
+  }
+  return (input.directEndpoints ?? [])
+    .toSorted((a, b) => Number(a.kind === "tailnet") - Number(b.kind === "tailnet"))
+    .map((endpoint) => {
+      const isTailnet = endpoint.kind === "tailnet";
+      const isHttps = endpoint.httpBaseUrl.startsWith("https:");
+      const label = !isTailnet
+        ? resolve(msg("Local network"))
+        : isHttps
+          ? resolve(msg("Tailscale HTTPS"))
+          : resolve(msg("Tailscale IP"));
+      return createAdvertisedEndpoint({
+        id: `server-${endpoint.kind}:${endpoint.httpBaseUrl}`,
+        label,
+        provider: { id: "server", label, kind: "core", isAddon: false },
+        httpBaseUrl: endpoint.httpBaseUrl,
+        reachability: isTailnet ? "private-network" : "lan",
+        source: "server",
+      });
+    });
 }
 
 export function isHostedAppPairingUrl(value: string): boolean {
