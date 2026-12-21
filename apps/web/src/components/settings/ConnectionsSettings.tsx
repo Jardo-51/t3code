@@ -879,8 +879,9 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
   const defaultDesktopAdvertisedEndpointKey = defaultDesktopAdvertisedEndpoint
     ? endpointDefaultPreferenceKey(defaultDesktopAdvertisedEndpoint)
     : null;
-  const serverPairingEndpoints = desktopBridge
-    ? []
+  const usesDesktopEndpoints = Boolean(desktopBridge) && canManageLocalBackend;
+  const pairingEndpoints = usesDesktopEndpoints
+    ? visibleDesktopAdvertisedEndpoints
     : resolveServerPairingEndpoints(
         {
           directEndpoints: accessEnvironment?.serverConfig?.directEndpoints,
@@ -888,6 +889,9 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
         },
         m,
       );
+  const pairingDefaultEndpointKey = usesDesktopEndpoints
+    ? defaultDesktopAdvertisedEndpointKey
+    : null;
   const handleSetDefaultAdvertisedEndpoint = (endpoint: AdvertisedEndpoint) => {
     setDefaultAdvertisedEndpointKey(endpointDefaultPreferenceKey(endpoint));
   };
@@ -1203,8 +1207,8 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
     <PairingClientsList
       servedByEnvironment={isPrimaryAccess}
       endpointUrl={desktopServerExposureState?.endpointUrl}
-      endpoints={desktopBridge ? visibleDesktopAdvertisedEndpoints : serverPairingEndpoints}
-      defaultEndpointKey={desktopBridge ? defaultDesktopAdvertisedEndpointKey : null}
+      endpoints={pairingEndpoints}
+      defaultEndpointKey={pairingDefaultEndpointKey}
       isLoading={isLoadingDesktopAccessManagement}
       pairingLinks={pairingLinks}
       createdPairingCredentials={createdPairingCredentials}
