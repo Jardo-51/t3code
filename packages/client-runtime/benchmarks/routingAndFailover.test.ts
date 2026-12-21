@@ -633,7 +633,10 @@ const measureColdStartRouteMemory = Effect.fn("routingBenchmark.coldStartRouteMe
   },
 );
 
-describe("client multi-route failover, anti-flapping & connection hygiene benchmark", () => {
+// Ceilings use TestClock time; the wall-clock run can pass 5s on a loaded CI runner.
+const SLOW = { timeout: 15_000 };
+
+describe("client multi-route failover, anti-flapping & connection hygiene benchmark", SLOW, () => {
   it.effect("measures routing failover, anti-flapping, resume, and disposal ceilings", () =>
     Effect.gen(function* () {
       const tier3 = yield* measureThreeTierFailover();
