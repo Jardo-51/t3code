@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The **Disk** row in thread details shows free space again, instead of used / total.
-- A browser opened on `localhost` can share pairing links by QR code, using the server's local network and Tailscale addresses.
+- A browser opened on `localhost` can share pairing links by QR code, using the server's local network and Tailscale addresses (also proposed upstream in [#46617](https://github.com/pingdotgg/t3code/pull/46617)).
 
 ## [0.1.14-jardo.1] - 2026-12-19
 
