@@ -7,7 +7,7 @@
 import * as Migrator from "effect/sql/Migrator";
 import * as Effect from "effect/Effect";
 import type * as SqlClient from "effect/sql/SqlClient";
-import type { SqlError } from "effect/sql/SqlError";
+import type * as SqlError from "effect/sql/SqlError";
 
 import Migration0001 from "./JardoForkMigrations/001_ProjectionThreadTickets.ts";
 
@@ -16,7 +16,7 @@ const JARDO_FORK_MIGRATIONS_TABLE = "j_sql_migrations";
 export type JardoForkMigrationEntry = readonly [
   id: number,
   name: string,
-  migration: Effect.Effect<void, SqlError, SqlClient.SqlClient>,
+  migration: Effect.Effect<void, SqlError.SqlError, SqlClient.SqlClient>,
 ];
 
 const migrationEntries: ReadonlyArray<JardoForkMigrationEntry> = [
