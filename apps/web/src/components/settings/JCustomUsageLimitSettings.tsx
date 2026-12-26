@@ -1,5 +1,9 @@
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { type JCustomUsageLimit, JCustomUsageLimitId, type JCustomUsageLimitProvider } from "@t3tools/contracts/jCustomUsageLimits";
+import {
+  type JCustomUsageLimit,
+  JCustomUsageLimitId,
+  type JCustomUsageLimitProvider,
+} from "@t3tools/contracts/jCustomUsageLimits";
 import type { UnifiedSettings } from "@t3tools/contracts/settings";
 import { formatUsd } from "@t3tools/shared/usageFormat";
 import { useAtomValue } from "@effect/atom-react";

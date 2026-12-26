@@ -1,5 +1,8 @@
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import type { ExecutionEnvironmentCapabilities, ScopedThreadRef } from "@t3tools/contracts/environment";
+import type {
+  ExecutionEnvironmentCapabilities,
+  ScopedThreadRef,
+} from "@t3tools/contracts/environment";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,

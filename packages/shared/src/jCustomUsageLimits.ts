@@ -1,5 +1,8 @@
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import type { JCustomUsageLimit, JCustomUsageLimitProvider } from "@t3tools/contracts/jCustomUsageLimits";
+import type {
+  JCustomUsageLimit,
+  JCustomUsageLimitProvider,
+} from "@t3tools/contracts/jCustomUsageLimits";
 import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { ServerProviderUsageWindow } from "@t3tools/contracts/providerUsageLimits";
 import { UsageDay, type UsageSource, type UsageSummary } from "@t3tools/contracts/usage";
