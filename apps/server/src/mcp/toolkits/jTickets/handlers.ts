@@ -1,4 +1,5 @@
-import { CommandId, type OrchestrationV2ServerCommand, type ThreadId } from "@t3tools/contracts";
+import { CommandId, type ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2ServerCommand } from "@t3tools/contracts/orchestrationV2";
 import { parseTicketUrl, ticketIdentity, ticketKeyFromUrl } from "@t3tools/shared/jThreadTickets";
 import * as Cause from "effect/Cause";
 import * as SecureRandom from "effect/crypto/SecureRandom";

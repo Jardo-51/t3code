@@ -1,8 +1,8 @@
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { useAtomValue } from "@effect/atom-react";
 import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { parseTicketUrl, ticketKeyFromUrl } from "@t3tools/shared/jThreadTickets";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { T, useGT } from "gt-react";
 import { XIcon } from "lucide-react";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";

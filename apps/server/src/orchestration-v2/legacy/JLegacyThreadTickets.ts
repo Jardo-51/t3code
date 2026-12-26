@@ -1,9 +1,6 @@
-import {
-  EventId,
-  JThreadTicket,
-  type OrchestrationV2AppThread,
-  OrchestrationV2AppThreadJson,
-} from "@t3tools/contracts";
+import { EventId } from "@t3tools/contracts/baseSchemas";
+import { JThreadTicket } from "@t3tools/contracts/jThreadTickets";
+import { type OrchestrationV2AppThread, OrchestrationV2AppThreadJson } from "@t3tools/contracts/orchestrationV2";
 import { randomUuidV4 } from "@t3tools/provider-core/server/randomUuid";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

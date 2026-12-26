@@ -1,4 +1,4 @@
-import { type ClientSettings, DEFAULT_UNIFIED_SETTINGS } from "@t3tools/contracts";
+import { type ClientSettings, DEFAULT_UNIFIED_SETTINGS } from "@t3tools/contracts/settings";
 import { msg, useMessages } from "gt-react";
 
 import { SettingResetButton, SettingsRow } from "~/components/settings/settingsLayout";

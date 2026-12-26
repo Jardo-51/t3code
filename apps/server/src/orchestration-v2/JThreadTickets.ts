@@ -1,8 +1,5 @@
-import type {
-  JThreadTicket,
-  OrchestrationV2AppThread,
-  OrchestrationV2ServerCommand,
-} from "@t3tools/contracts";
+import type { JThreadTicket } from "@t3tools/contracts/jThreadTickets";
+import type { OrchestrationV2AppThread, OrchestrationV2ServerCommand } from "@t3tools/contracts/orchestrationV2";
 import { ticketIdentity } from "@t3tools/shared/jThreadTickets";
 import * as DateTime from "effect/DateTime";
 

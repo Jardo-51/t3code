@@ -1,9 +1,6 @@
-import type {
-  EnvironmentId,
-  ExecutionEnvironmentCapabilities,
-  JThreadTicket,
-  ThreadId,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ExecutionEnvironmentCapabilities } from "@t3tools/contracts/environment";
+import type { JThreadTicket } from "@t3tools/contracts/jThreadTickets";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { mSource, msg } from "gt-react";
 import { TicketIcon } from "lucide-react";
