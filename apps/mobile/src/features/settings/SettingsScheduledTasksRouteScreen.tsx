@@ -1214,7 +1214,7 @@ function TaskForm({
         </SettingsSection>
 
         <SettingsSection title={gt({ context: "noun, section heading" })`Schedule`}>
-          <SelectRow
+          <SettingsSelectRow
             label={gt`Type`}
             value={
               scheduleModes.find((option) => option.value === draft.schedule.mode)?.label ?? ""
